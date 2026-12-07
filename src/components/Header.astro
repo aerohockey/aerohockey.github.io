@@ -1,13 +1,12 @@
 ---
 import LangSwitch from './LangSwitch.astro';
-import { getNormalizedCoverScales } from '../data/projects';
 import {
   UI,
   getHomePath,
   getInfoPath,
   type Lang,
 } from '../i18n/ui';
-import { getProjects, getSiteSettings } from '../lib/content';
+import { getSiteSettings } from '../lib/content';
 
 interface Props {
   lang: Lang;
@@ -21,14 +20,9 @@ const {
   autoHide = false,
 } = Astro.props;
 const t = UI[lang];
-const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
+const settings = await getSiteSettings();
 const homeHref = getHomePath(lang);
 const infoHref = getInfoPath(lang);
-const allAspects = projects.map((p) => p.coverAspect);
-const firstCardWidthScale = getNormalizedCoverScales(
-  projects[0]?.coverAspect ?? '1/1',
-  allAspects
-).widthScale;
 ---
 
 <header
@@ -40,10 +34,7 @@ const firstCardWidthScale = getNormalizedCoverScales(
 >
   <div class="flex items-center justify-between md:justify-start gap-x-2 md:gap-0 text-[14px] md:text-[13px] 2xl:text-[15px] leading-[1.25] tracking-normal">
     <!-- Brand -->
-    <div
-      style={`--first-w: ${firstCardWidthScale};`}
-      class="shrink-0 header-brand-desktop"
-    >
+    <div class="shrink-0 header-brand-desktop">
       <a
         href={homeHref}
         class="inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 text-[#141414] hover:opacity-55 transition-opacity duration-200 whitespace-nowrap"
@@ -89,7 +80,7 @@ const firstCardWidthScale = getNormalizedCoverScales(
 <style>
   @media (min-width: 768px) {
     .header-brand-desktop {
-      width: calc(var(--rail-h-desktop) * var(--first-w) + 1rem);
+      width: var(--grid-axis-desktop);
     }
   }
 

@@ -19,6 +19,7 @@
 }
 
 :root {
+  --grid-axis-desktop: clamp(340px, 33.333vw, 480px);
   --page-top-desktop: clamp(64px, 10vh, 152px);
   --hero-zone-desktop: clamp(168px, 27vh, 368px);
   --card-header-desktop: 50px;

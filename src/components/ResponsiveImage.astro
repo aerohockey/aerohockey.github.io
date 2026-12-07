@@ -20,7 +20,7 @@ const {
   image,
   alt,
   width = 1600,
-  sizes = '(max-width: 767px) 100vw, 1200px',
+  sizes = '(max-width: 767px) calc(100vw - 32px), 1200px',
   loading = 'lazy',
   class: className = '',
   draggable = false,
@@ -48,7 +48,7 @@ const {
       style={image.objectPosition ? `object-position: ${image.objectPosition}` : undefined}
       class={className}
       loading={loading}
-      decoding="async"
+      decoding={loading === 'eager' ? 'sync' : 'async'}
       draggable={draggable}
     />
   )
