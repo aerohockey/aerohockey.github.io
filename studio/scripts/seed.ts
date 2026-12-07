@@ -92,8 +92,8 @@ async function seed() {
       'Арт-директор с камерой — визуальный дирекшн, съёмки, моушн и цифровые продукты.'
     ),
     homeStatement: localizedText(
-      'Art director with a camera — building visual strategies, shooting photography and video for brands',
-      'Арт-директор с камерой — разрабатываю визуальные стратегии, снимаю фото и видео для брендов'
+      'Art director with a camera — visual strategy, photo and video for brands',
+      'Арт-директор с камерой — визуальная стратегия, фото и видео для брендов'
     ),
     defaultOgImage: aboutPortraitImg,
     aboutTitle: localized('About — Evgeny Ivanov', 'Инфо — Евгений Иванов'),
