@@ -2,6 +2,7 @@
 import type { ImageMetadata } from 'astro';
 import { getImage } from 'astro:assets';
 import '@fontsource-variable/inter';
+import arealVariableUrl from '../assets/fonts/ABCArealVariable.woff2?url';
 import '../styles/global.css';
 import Header from '../components/Header.astro';
 import { getAlternateLangPath, type Lang } from '../i18n/ui';
@@ -59,43 +60,14 @@ if (resolvedOg.kind === 'sanity') {
   ogImageUrl = new URL(optimizedOg.src, siteBase).toString();
 }
 
-// Dynamically wire local ABC Areal fonts when present (gitignored in public repos)
-const arealFontFiles = import.meta.glob<string>(
-  '../assets/local fonts/Areal/ABC Areal/*.{woff2,otf}',
-  { eager: true, import: 'default', query: '?url' }
-);
-
-const WEIGHT_TARGETS: Array<{ weight: number; token: string }> = [
-  { weight: 400, token: '-Regular.' },
-  { weight: 500, token: '-Medium.' },
-  { weight: 700, token: '-Bold.' },
-];
-
-const fontFaceCss = WEIGHT_TARGETS.map(({ weight, token }) => {
-  const candidates = Object.entries(arealFontFiles).filter(
-    ([path]) => path.includes(token) && !path.includes('Italic')
-  );
-  if (candidates.length === 0) return '';
-
-  const woff2 = candidates.find(([path]) => path.endsWith('.woff2'));
-  const [matchedPath, fontUrl] = woff2 ?? candidates[0];
-  const format = matchedPath.endsWith('.woff2') ? 'woff2' : 'opentype';
-  const isTrial = matchedPath.includes('Trial');
-  const unicodeRangeRule = isTrial
-    ? 'unicode-range: U+0000-024F, U+2000-206F, U+2190-2193;'
-    : '';
-
-  return `@font-face {
-    font-family: "ABC Areal";
-    src: url("${fontUrl}") format("${format}");
-    font-weight: ${weight};
-    font-style: normal;
-    font-display: swap;
-    ${unicodeRangeRule}
-  }`;
-})
-  .filter(Boolean)
-  .join('\n');
+const fontFaceCss = `@font-face {
+  font-family: "ABC Areal";
+  src: url("${arealVariableUrl}") format("woff2");
+  font-weight: 400 700;
+  font-style: oblique 0deg 12deg;
+  font-display: swap;
+  unicode-range: U+0000-024F, U+2000-206F, U+2190-2193;
+}`;
 ---
 
 <!doctype html>
@@ -124,7 +96,8 @@ const fontFaceCss = WEIGHT_TARGETS.map(({ weight, token }) => {
     {description && <meta name="twitter:description" content={description} />}
     <meta name="twitter:image" content={ogImageUrl} />
 
-    {fontFaceCss && <style set:html={fontFaceCss} />}
+    <link rel="preload" href={arealVariableUrl} as="font" type="font/woff2" crossorigin />
+    <style set:html={fontFaceCss} />
   </head>
   <body
     class:list={[
