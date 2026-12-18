@@ -1,0 +1,106 @@
+---
+import ResponsiveImage from './ResponsiveImage.astro';
+import { COVER_ASPECT_RATIOS } from '../data/projects';
+import { getProjectPath, type Lang } from '../i18n/ui';
+import { getProjects, getSiteSettings } from '../lib/content';
+import { computeHomeGridLayout, type HomeGridConfig } from '../lib/homeGrid';
+import { getPosterUrl } from '../lib/sanity';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
+const gridPlacements = computeHomeGridLayout(
+  projects.map((project) => ({
+    coverAspect: project.coverAspect,
+    homeGrid: (project as { homeGrid?: HomeGridConfig }).homeGrid,
+  }))
+);
+---
+
+<main class="flex-1 min-h-0 flex flex-col pt-[96px] md:pt-0 pb-[calc(3rem+env(safe-area-inset-bottom))] md:pb-28 text-[15px] md:text-[13px] 2xl:text-[15px] leading-[1.35] font-normal text-[#141414]">
+  <!-- Quiet positioning statement -->
+  <div class="px-4 shrink-0 mb-16 md:mb-14 lg:mb-16 md:pt-[var(--page-top-desktop)]">
+    <h1 class="max-w-[360px] sm:max-w-[400px] md:max-w-[420px] leading-[1.5]">
+      {settings.homeStatement[lang]}
+    </h1>
+  </div>
+
+  <!-- Vertical editorial stack on mobile, 24-column asymmetric editorial grid on desktop -->
+  <div class="work-editorial-grid flex flex-col gap-8 px-4 w-full">
+    {projects.map((project, index) => {
+      const href = getProjectPath(lang, project.slug);
+      const ratio = COVER_ASPECT_RATIOS[project.coverAspect];
+      const placement = gridPlacements[index];
+      return (
+        <article
+          style={`--col-start: ${placement.colStart}; --col-span: ${placement.colSpan}; --grid-row: ${placement.gridRow}; --offset-y: ${placement.offsetYCss};`}
+          class="work-editorial-card w-full flex flex-col"
+        >
+          <a
+            href={href}
+            class="group flex flex-col w-full focus:outline-none"
+          >
+            <div class="mb-2.5 md:mb-3">
+              <h2>
+                {project.title[lang]}
+              </h2>
+              <p class="mt-0.5">
+                {project.role[lang]}
+              </p>
+            </div>
+
+            <div
+              style={`aspect-ratio: ${ratio};`}
+              class="w-full overflow-hidden bg-[#f5f5f3]"
+            >
+              {project.coverVideo ? (
+                <video
+                  src={project.coverVideo.src}
+                  poster={getPosterUrl(project.coverVideo.poster ?? project.cover)}
+                  aria-label={project.coverAlt[lang]}
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  class="w-full h-full object-cover transition-opacity duration-500 ease-out group-hover:opacity-80"
+                />
+              ) : (
+                <ResponsiveImage
+                  image={project.cover}
+                  alt={project.coverAlt[lang]}
+                  width={1600}
+                  sizes="(max-width: 767px) calc(100vw - 32px), 45vw"
+                  class="w-full h-full object-cover transition-opacity duration-500 ease-out group-hover:opacity-80"
+                  loading={index < 3 ? 'eager' : 'lazy'}
+                  draggable={false}
+                />
+              )}
+            </div>
+          </a>
+        </article>
+      );
+    })}
+  </div>
+</main>
+
+<style>
+  @media (min-width: 768px) {
+    .work-editorial-grid {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      column-gap: clamp(12px, 1.1vw, 20px);
+      row-gap: clamp(48px, 5vw, 88px);
+      align-items: start;
+    }
+
+    .work-editorial-card {
+      grid-column: var(--col-start) / span var(--col-span);
+      grid-row: var(--grid-row);
+      margin-top: var(--offset-y);
+    }
+  }
+</style>

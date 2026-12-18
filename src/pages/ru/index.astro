@@ -1,6 +1,6 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import HorizontalWorkShowcase from '../../components/HorizontalWorkShowcase.astro';
+import WorkShowcaseGrid from '../../components/WorkShowcaseGrid.astro';
 import { getSiteSettings } from '../../lib/content';
 
 const settings = await getSiteSettings();
@@ -11,7 +11,6 @@ const settings = await getSiteSettings();
   description={settings.homeDescription.ru}
   lang="ru"
   activeNav="work"
-  desktopLockViewport={true}
 >
-  <HorizontalWorkShowcase lang="ru" />
+  <WorkShowcaseGrid lang="ru" />
 </BaseLayout>
