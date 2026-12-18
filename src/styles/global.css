@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "ABC Areal", "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Helvetica Neue", "Neue Helvetica", Helvetica, Arial, sans-serif;
 }
 
 @layer base {
   html {
     background-color: #ffffff;
-    color: #141414;
+    color: #111111;
     font-feature-settings: "lnum" 1;
     font-variant-numeric: lining-nums;
   }
 
   ::selection {
-    background-color: #141414;
+    background-color: #111111;
     color: #ffffff;
   }
 }

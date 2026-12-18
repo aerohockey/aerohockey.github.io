@@ -425,7 +425,7 @@ const FALLBACK_SITE_SETTINGS: CmsSiteSettings = {
   telegramUrl: 'https://t.me/aerohockey',
   phoneDisplay: '+7 999 215 2027',
   phoneHref: 'tel:+79992152027',
-  showColophon: true,
+  showColophon: false,
   colophonLabel: { en: UI.en.colophon, ru: UI.ru.colophon },
   colophonLinkText: 'Dinamo',
   colophonUrl: 'https://abcdinamo.com',

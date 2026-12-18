@@ -20,16 +20,15 @@ const gridPlacements = computeHomeGridLayout(
 );
 ---
 
-<main class="flex-1 min-h-0 flex flex-col pt-[96px] md:pt-0 pb-[calc(3rem+env(safe-area-inset-bottom))] md:pb-28 text-[15px] md:text-[13px] 2xl:text-[15px] leading-[1.35] font-normal text-[#141414]">
-  <!-- Quiet positioning statement -->
-  <div class="px-4 shrink-0 mb-16 md:mb-14 lg:mb-16 md:pt-[var(--page-top-desktop)]">
-    <h1 class="max-w-[360px] sm:max-w-[400px] md:max-w-[420px] leading-[1.5]">
-      {settings.homeStatement[lang]}
-    </h1>
-  </div>
-
+<main class="flex-1 min-h-0 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] pb-[calc(3rem+env(safe-area-inset-bottom))] md:pb-28 text-[15px] md:text-[13px] leading-[1.35] font-medium text-[#111111]">
   <!-- Vertical editorial stack on mobile, 24-column asymmetric editorial grid on desktop -->
   <div class="work-editorial-grid flex flex-col gap-8 px-4 w-full">
+    <!-- Quiet positioning statement (top stack on mobile, hidden on desktop when role tagline sits in header) -->
+    <div class="work-editorial-statement mb-8 md:hidden">
+      <h1 class="max-w-[360px] sm:max-w-[400px] md:max-w-none leading-[1.5]">
+        {settings.homeStatement[lang]}
+      </h1>
+    </div>
     {projects.map((project, index) => {
       const href = getProjectPath(lang, project.slug);
       const ratio = COVER_ASPECT_RATIOS[project.coverAspect];
@@ -47,7 +46,7 @@ const gridPlacements = computeHomeGridLayout(
               <h2>
                 {project.title[lang]}
               </h2>
-              <p class="mt-0.5">
+              <p class="mt-0.5 text-[#9a9a9a]">
                 {project.role[lang]}
               </p>
             </div>
@@ -97,10 +96,22 @@ const gridPlacements = computeHomeGridLayout(
       align-items: start;
     }
 
+    .work-editorial-statement {
+      grid-column: 18 / -1;
+      grid-row: 1;
+      align-self: start;
+    }
+
     .work-editorial-card {
       grid-column: var(--col-start) / span var(--col-span);
       grid-row: var(--grid-row);
       margin-top: var(--offset-y);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .work-editorial-statement {
+      grid-column: 19 / -1;
     }
   }
 </style>

@@ -14,7 +14,7 @@ const ruHref = getAlternateLangPath(pathname, 'ru');
 
 <div
   class:list={[
-    'flex items-center gap-3 text-[15px] md:text-[13px] 2xl:text-[15px] leading-[1.25] tracking-normal tabular-nums',
+    'flex items-center gap-3 text-[15px] md:text-[13px] leading-[1.35] tracking-normal tabular-nums',
     className,
   ]}
   aria-label="Language switcher"
@@ -24,8 +24,8 @@ const ruHref = getAlternateLangPath(pathname, 'ru');
     hreflang="en"
     aria-current={lang === 'en' ? 'true' : undefined}
     class:list={[
-      'inline-flex items-center justify-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 text-[#141414] transition-opacity duration-150',
-      lang === 'en' ? 'font-semibold' : 'font-normal hover:opacity-55',
+      'inline-flex items-center justify-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#111111] transition-opacity duration-150',
+      lang !== 'en' && 'hover:opacity-55',
     ]}
   >
     En
@@ -35,8 +35,8 @@ const ruHref = getAlternateLangPath(pathname, 'ru');
     hreflang="ru"
     aria-current={lang === 'ru' ? 'true' : undefined}
     class:list={[
-      'inline-flex items-center justify-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 text-[#141414] transition-opacity duration-150',
-      lang === 'ru' ? 'font-semibold' : 'font-normal hover:opacity-55',
+      'inline-flex items-center justify-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#111111] transition-opacity duration-150',
+      lang !== 'ru' && 'hover:opacity-55',
     ]}
   >
     Ru
