@@ -29,7 +29,7 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
 <header
   data-auto-hide={autoHide ? 'true' : undefined}
   class:list={[
-    'fixed top-0 left-0 w-full md:w-[100vw] z-40 bg-white/95 backdrop-blur-sm px-4 md:pr-6 pt-1 pb-1 md:pt-2 md:pb-3',
+    'fixed top-0 left-0 w-full md:w-[100vw] z-40 bg-transparent mix-blend-difference pointer-events-none px-4 md:pr-6 pt-1 pb-1 md:pt-2 md:pb-3',
     autoHide && 'will-change-transform',
   ]}
 >
@@ -38,7 +38,7 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
     <div class="shrink-0 header-brand-desktop">
       <a
         href={homeHref}
-        class="inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#111111] hover:opacity-55 transition-opacity duration-200 whitespace-nowrap"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#eeeeee] hover:opacity-55 transition-opacity duration-200 whitespace-nowrap"
       >
         {settings.brand[lang]}
       </a>
@@ -52,14 +52,14 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
       <a
         href={homeHref}
         aria-current={activeNav === 'work' ? 'page' : undefined}
-        class="inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#111111] hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#eeeeee] hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
       >
         {t.work}
       </a>
       <a
         href={infoHref}
         aria-current={activeNav === 'info' ? 'page' : undefined}
-        class="inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#111111] hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#eeeeee] hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
       >
         {t.info}
       </a>
@@ -68,14 +68,14 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
     <!-- Quiet role tagline locked to Column 17 (2/3 axis) on desktop, omitted on About -->
     <div class="hidden lg:flex lg:flex-1 lg:justify-start lg:pr-6 min-w-0">
       {activeNav !== 'info' && headerTagline && (
-        <span class="text-[#9a9a9a] font-medium whitespace-nowrap truncate">
+        <span class="text-[#656565] font-medium whitespace-nowrap truncate">
           {headerTagline}
         </span>
       )}
     </div>
 
     <!-- Language switcher -->
-    <div class="shrink-0 md:flex md:justify-end md:w-auto">
+    <div class="pointer-events-auto shrink-0 md:flex md:justify-end md:w-auto">
       <LangSwitch lang={lang} />
     </div>
   </div>
