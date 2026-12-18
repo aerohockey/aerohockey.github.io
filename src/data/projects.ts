@@ -22,6 +22,22 @@ import contax2 from '../assets/draft/contax-2.jpg';
 export type ProjectFormat = 'landing' | 'gallery';
 export type CoverAspect = '2/3' | '3/4' | '4/5' | '1/1' | '5/4' | '4/3' | '3/2' | '16/9';
 
+export type HomeGridSize = 'auto' | 'sm' | 'md' | 'lg';
+export type HomeGridColumn =
+  | 'auto'
+  | 'left'
+  | 'left-inset'
+  | 'center'
+  | 'right-inset'
+  | 'right';
+export type HomeGridOffsetY = 'auto' | 'none' | 'sm' | 'md' | 'lg';
+
+export interface HomeGridConfig {
+  size?: HomeGridSize;
+  column?: HomeGridColumn;
+  offsetY?: HomeGridOffsetY;
+}
+
 export const COVER_ASPECT_RATIOS: Record<CoverAspect, number> = {
   '2/3': 0.6667,
   '3/4': 0.75,
@@ -105,6 +121,7 @@ export interface ProjectItem {
     src: string;
     poster?: ImageMetadata;
   };
+  homeGrid?: HomeGridConfig;
   intro?: Record<Lang, string>;
   gallery?: GalleryItem[];
 }

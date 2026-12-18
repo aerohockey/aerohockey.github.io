@@ -167,6 +167,65 @@ export const project = defineType({
       ],
     }),
     defineField({
+      name: 'homeGrid',
+      title: 'Home Grid Layout (Desktop)',
+      description:
+        'Optional overrides for the desktop asymmetric grid. Leave on Auto to use the default editorial rhythm.',
+      type: 'object',
+      group: 'general',
+      options: {
+        collapsible: true,
+        collapsed: true,
+      },
+      fields: [
+        defineField({
+          name: 'size',
+          title: 'Size',
+          type: 'string',
+          initialValue: 'auto',
+          options: {
+            list: [
+              { title: 'Auto (from rhythm)', value: 'auto' },
+              { title: 'Small', value: 'sm' },
+              { title: 'Medium', value: 'md' },
+              { title: 'Large', value: 'lg' },
+            ],
+          },
+        }),
+        defineField({
+          name: 'column',
+          title: 'Column',
+          type: 'string',
+          initialValue: 'auto',
+          options: {
+            list: [
+              { title: 'Auto (from rhythm)', value: 'auto' },
+              { title: 'Left (col 1)', value: 'left' },
+              { title: 'Left-inset (col 3)', value: 'left-inset' },
+              { title: 'Center / Work axis (col 9)', value: 'center' },
+              { title: 'Right-inset (col 14)', value: 'right-inset' },
+              { title: 'Right (col 17)', value: 'right' },
+            ],
+          },
+        }),
+        defineField({
+          name: 'offsetY',
+          title: 'Vertical Offset',
+          type: 'string',
+          initialValue: 'auto',
+          options: {
+            list: [
+              { title: 'Auto (from rhythm)', value: 'auto' },
+              { title: 'None (0)', value: 'none' },
+              { title: 'Small', value: 'sm' },
+              { title: 'Medium', value: 'md' },
+              { title: 'Large', value: 'lg' },
+            ],
+          },
+        }),
+      ],
+    }),
+    defineField({
       name: 'intro',
       title: 'Project intro (gallery description & SEO fallback)',
       type: 'localizedText',

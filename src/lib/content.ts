@@ -5,10 +5,21 @@ import {
   PROJECTS,
   type CoverAspect,
   type GalleryItem,
+  type HomeGridColumn,
+  type HomeGridConfig,
+  type HomeGridOffsetY,
+  type HomeGridSize,
   type MediaAsset,
   type ProjectFormat,
   type ProjectItem,
 } from '../data/projects';
+
+export type {
+  HomeGridColumn,
+  HomeGridConfig,
+  HomeGridOffsetY,
+  HomeGridSize,
+};
 import { UI, type Lang } from '../i18n/ui';
 import {
   localImage,
@@ -89,6 +100,7 @@ export interface CmsProject {
     src: string;
     poster?: ResolvedImage;
   };
+  homeGrid?: HomeGridConfig;
   intro?: LocalizedString;
   gallery?: CmsGalleryItem[];
   landingHeadline?: LocalizedString;
@@ -353,6 +365,7 @@ function convertLocalProject(p: ProjectItem): CmsProject {
             : undefined,
         }
       : undefined,
+    homeGrid: p.homeGrid,
     intro: p.intro,
     gallery: p.gallery?.map(convertLocalGalleryItem),
     ...(p.format === 'landing' && p.slug === 'guest'
@@ -544,6 +557,11 @@ const PROJECTS_QUERY = `*[_type == "project"] | order(orderRank asc, _createdAt 
     videoUrl,
     poster ${IMAGE_PROJECTION}
   },
+  homeGrid {
+    size,
+    column,
+    offsetY
+  },
   intro,
   gallery[] {
     _type,
@@ -702,6 +720,55 @@ function normalizeCoverAspect(val?: string | null): CoverAspect {
   return '4/5';
 }
 
+const HOME_GRID_SIZES: ReadonlySet<HomeGridSize> = new Set([
+  'auto',
+  'sm',
+  'md',
+  'lg',
+]);
+const HOME_GRID_COLUMNS: ReadonlySet<HomeGridColumn> = new Set([
+  'auto',
+  'left',
+  'left-inset',
+  'center',
+  'right-inset',
+  'right',
+]);
+const HOME_GRID_OFFSETS: ReadonlySet<HomeGridOffsetY> = new Set([
+  'auto',
+  'none',
+  'sm',
+  'md',
+  'lg',
+]);
+
+function normalizeHomeGrid(raw: any): HomeGridConfig | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const config: HomeGridConfig = {};
+  if (
+    typeof raw.size === 'string' &&
+    HOME_GRID_SIZES.has(raw.size as HomeGridSize) &&
+    raw.size !== 'auto'
+  ) {
+    config.size = raw.size as HomeGridSize;
+  }
+  if (
+    typeof raw.column === 'string' &&
+    HOME_GRID_COLUMNS.has(raw.column as HomeGridColumn) &&
+    raw.column !== 'auto'
+  ) {
+    config.column = raw.column as HomeGridColumn;
+  }
+  if (
+    typeof raw.offsetY === 'string' &&
+    HOME_GRID_OFFSETS.has(raw.offsetY as HomeGridOffsetY) &&
+    raw.offsetY !== 'auto'
+  ) {
+    config.offsetY = raw.offsetY as HomeGridOffsetY;
+  }
+  return Object.keys(config).length > 0 ? config : undefined;
+}
+
 function normalizeProject(raw: any): CmsProject | null {
   const slug = typeof raw?.slug === 'string' ? raw.slug.trim() : '';
   const cover = resolveSanityImage(raw?.cover);
@@ -855,6 +922,7 @@ function normalizeProject(raw: any): CmsProject | null {
     coverAlt,
     coverAspect: normalizeCoverAspect(raw.coverAspect),
     coverVideo,
+    homeGrid: normalizeHomeGrid(raw.homeGrid),
     intro: normalizeLocalized(raw.intro, fallbackMatch?.intro),
     gallery: gallery ?? fallbackMatch?.gallery,
     landingHeadline: normalizeLocalized(
