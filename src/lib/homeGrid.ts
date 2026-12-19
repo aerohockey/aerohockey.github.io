@@ -32,21 +32,25 @@ type ConcreteSize = Exclude<HomeGridSize, 'auto'>;
 type ConcreteOffsetY = Exclude<HomeGridOffsetY, 'auto'>;
 
 interface EditorialSlot {
-  colStart: number;
+  anchor: 'start' | 'end';
+  col: number;
   defaultSize: ConcreteSize;
   defaultOffsetY: ConcreteOffsetY;
 }
 
 const GRID_COLUMNS = 24;
+const MIN_AUTO_PAIR_GAP = 4;
 
-// 6-slot repeating asymmetric rhythm (3 staggered 2-card spreads)
+// 6-slot repeating asymmetric rhythm (3 staggered 2-card spreads).
+// Right-side slots anchor by end column so pairs keep balanced breathing room
+// across the full 24-column canvas regardless of cover aspect ratios.
 const EDITORIAL_SLOTS: readonly EditorialSlot[] = [
-  { colStart: 2, defaultSize: 'md', defaultOffsetY: 'none' },
-  { colStart: 11, defaultSize: 'md', defaultOffsetY: 'md' },
-  { colStart: 1, defaultSize: 'md', defaultOffsetY: 'none' },
-  { colStart: 15, defaultSize: 'md', defaultOffsetY: 'lg' },
-  { colStart: 4, defaultSize: 'lg', defaultOffsetY: 'none' },
-  { colStart: 17, defaultSize: 'sm', defaultOffsetY: 'sm' },
+  { anchor: 'start', col: 2, defaultSize: 'md', defaultOffsetY: 'none' },
+  { anchor: 'end', col: 22, defaultSize: 'md', defaultOffsetY: 'md' },
+  { anchor: 'start', col: 1, defaultSize: 'md', defaultOffsetY: 'none' },
+  { anchor: 'end', col: 23, defaultSize: 'md', defaultOffsetY: 'lg' },
+  { anchor: 'start', col: 4, defaultSize: 'lg', defaultOffsetY: 'none' },
+  { anchor: 'end', col: 24, defaultSize: 'sm', defaultOffsetY: 'sm' },
 ];
 
 const COLUMN_PRESETS: Record<Exclude<HomeGridColumn, 'auto'>, number> = {
@@ -65,19 +69,21 @@ const OFFSET_Y_CSS: Record<ConcreteOffsetY, string> = {
 };
 
 const SPAN_BY_ORIENTATION: Record<
-  'portrait' | 'square' | 'landscape',
+  'portrait' | 'square' | 'landscape' | 'widescreen',
   Record<ConcreteSize, number>
 > = {
   portrait: { sm: 5, md: 6, lg: 7 },
-  square: { sm: 5, md: 7, lg: 8 },
-  landscape: { sm: 6, md: 8, lg: 10 },
+  square: { sm: 5, md: 6, lg: 7 },
+  landscape: { sm: 6, md: 8, lg: 9 },
+  widescreen: { sm: 7, md: 9, lg: 11 },
 };
 
 function getOpticalColSpan(aspect: CoverAspect, size: ConcreteSize): number {
   const ratio = COVER_ASPECT_RATIOS[aspect] ?? 1;
   if (ratio < 0.9) return SPAN_BY_ORIENTATION.portrait[size];
   if (ratio <= 1.15) return SPAN_BY_ORIENTATION.square[size];
-  return SPAN_BY_ORIENTATION.landscape[size];
+  if (ratio < 1.65) return SPAN_BY_ORIENTATION.landscape[size];
+  return SPAN_BY_ORIENTATION.widescreen[size];
 }
 
 function resolveItemPosition(
@@ -94,7 +100,9 @@ function resolveItemPosition(
   const rawColStart =
     cfg?.column && cfg.column !== 'auto'
       ? COLUMN_PRESETS[cfg.column]
-      : slot.colStart;
+      : slot.anchor === 'end'
+        ? slot.col + 1 - colSpan
+        : slot.col;
   const colStart = Math.max(1, Math.min(rawColStart, GRID_COLUMNS + 1 - colSpan));
 
   const offsetY: ConcreteOffsetY =
@@ -118,8 +126,22 @@ export function computeHomeGridLayout(
     placements[i] = { ...first, gridRow: currentRow };
 
     if (i + 1 < items.length) {
+      const secondCfg = items[i + 1].homeGrid;
       const second = resolveItemPosition(items[i + 1], i + 1);
       const firstEnd = first.colStart + first.colSpan;
+
+      const isSecondAutoColumn = !secondCfg?.column || secondCfg.column === 'auto';
+      if (isSecondAutoColumn) {
+        const minSecondStart = firstEnd + MIN_AUTO_PAIR_GAP;
+        second.colStart = Math.max(
+          1,
+          Math.min(
+            Math.max(second.colStart, minSecondStart),
+            GRID_COLUMNS + 1 - second.colSpan
+          )
+        );
+      }
+
       const secondEnd = second.colStart + second.colSpan;
       const collides = firstEnd > second.colStart && secondEnd > first.colStart;
 
