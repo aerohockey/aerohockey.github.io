@@ -20,6 +20,8 @@ export interface NavLabels {
   privacyPolicy: string;
   colophon: string;
   copyright: string;
+  backToTop: string;
+  instagram: string;
   inDevelopment: string;
   downloadAppStore: string;
 }
@@ -45,6 +47,8 @@ export const UI: Record<Lang, NavLabels> = {
     privacyPolicy: 'Privacy Policy',
     colophon: 'Typeface: ABC Areal by',
     copyright: '© 2026 Evgeny Ivanov',
+    backToTop: 'Top',
+    instagram: 'Instagram',
     inDevelopment: 'In development',
     downloadAppStore: 'Download on the App Store',
   },
@@ -68,6 +72,8 @@ export const UI: Record<Lang, NavLabels> = {
     privacyPolicy: 'Политика приватности',
     colophon: 'Шрифт: ABC Areal —',
     copyright: '© 2026 Евгений Иванов',
+    backToTop: 'Наверх',
+    instagram: 'Instagram',
     inDevelopment: 'В разработке',
     downloadAppStore: 'Скачать в App Store',
   },
