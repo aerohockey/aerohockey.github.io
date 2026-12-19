@@ -10,6 +10,7 @@
     color: #111111;
     font-feature-settings: "lnum" 1;
     font-variant-numeric: lining-nums;
+    scrollbar-gutter: stable;
   }
 
   ::selection {
