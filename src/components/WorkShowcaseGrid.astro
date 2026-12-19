@@ -1,7 +1,7 @@
 ---
 import ResponsiveImage from './ResponsiveImage.astro';
 import { COVER_ASPECT_RATIOS } from '../data/projects';
-import { UI, getProjectPath, type Lang } from '../i18n/ui';
+import { getProjectPath, type Lang } from '../i18n/ui';
 import { getProjects, getSiteSettings } from '../lib/content';
 import { computeHomeGridLayout, type HomeGridConfig } from '../lib/homeGrid';
 import { getPosterUrl } from '../lib/sanity';
@@ -11,8 +11,6 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const t = UI[lang];
-const instagramHref = 'https://www.instagram.com/evgeny.studio/';
 const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
 const gridPlacements = computeHomeGridLayout(
   projects.map((project) => ({
@@ -22,8 +20,8 @@ const gridPlacements = computeHomeGridLayout(
 );
 ---
 
-<main class="flex-1 min-h-0 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-8 text-[15px] md:text-[13px] leading-[1.35] font-medium text-[#111111]">
-  <div class="w-full max-w-[var(--home-max-width)] mx-auto px-4 flex-1 flex flex-col justify-between">
+<main class="flex-1 min-h-0 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] text-[15px] md:text-[13px] leading-[1.35] font-medium text-[#111111]">
+  <div class="w-full max-w-[var(--home-max-width)] mx-auto px-4 flex-1 flex flex-col">
     <!-- Quiet positioning statement (mobile & tablet, hidden on lg+ where tagline sits on Rail 3 in Header) -->
     <div class="mb-8 md:mb-10 lg:hidden">
       <h1 class="max-w-[360px] sm:max-w-[400px] leading-[1.5]">
@@ -89,36 +87,6 @@ const gridPlacements = computeHomeGridLayout(
         );
       })}
     </div>
-
-    <!-- Quiet closing footer locked to the Header vertical axes -->
-    <footer class="home-editorial-footer mt-20 md:mt-24 lg:mt-32 flex flex-col gap-3">
-      <div class="home-footer-copy order-2 md:order-none text-[#9a9a9a] tabular-nums">
-        {t.copyright}
-      </div>
-
-      <div class="order-1 md:order-none flex items-center justify-between md:contents">
-        <div class="home-footer-social">
-          <a
-            href={instagramHref}
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-block py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
-          >
-            {t.instagram}
-          </a>
-        </div>
-
-        <div class="home-footer-top">
-          <button
-            type="button"
-            data-scroll-top
-            class="inline-block py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150 cursor-pointer"
-          >
-            {t.backToTop}
-          </button>
-        </div>
-      </div>
-    </footer>
   </div>
 </main>
 
@@ -136,26 +104,6 @@ const gridPlacements = computeHomeGridLayout(
       grid-column: 1 / -1;
       width: calc(50% - 8px);
       justify-self: center;
-    }
-
-    .home-editorial-footer {
-      display: grid;
-      grid-template-columns: repeat(24, minmax(0, 1fr));
-      column-gap: 16px;
-      align-items: baseline;
-    }
-
-    .home-footer-copy {
-      grid-column: 1 / span 12;
-    }
-
-    .home-footer-social {
-      grid-column: 13 / span 6;
-    }
-
-    .home-footer-top {
-      grid-column: 19 / span 6;
-      justify-self: end;
     }
   }
 
@@ -175,32 +123,5 @@ const gridPlacements = computeHomeGridLayout(
       justify-self: stretch;
       margin-top: var(--offset-y);
     }
-
-    .home-editorial-footer {
-      column-gap: var(--home-grid-gap);
-    }
-
-    .home-footer-copy {
-      grid-column: 1 / span 8;
-    }
-
-    .home-footer-social {
-      grid-column: 9 / span 8;
-    }
-
-    .home-footer-top {
-      grid-column: 17 / span 8;
-      justify-self: end;
-    }
   }
 </style>
-
-<script>
-  const topButton = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
-  if (topButton) {
-    topButton.addEventListener('click', () => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      window.scrollTo({ top: 0, behavior: reduced ? 'auto' : 'smooth' });
-    });
-  }
-</script>

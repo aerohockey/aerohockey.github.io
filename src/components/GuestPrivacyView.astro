@@ -11,43 +11,72 @@ const privacy = await getGuestPrivacy();
 const guestHref = getProjectPath(lang, 'guest');
 ---
 
-<main class="flex-1 bg-white text-[#111111] pt-[96px] md:pt-36 pb-[calc(3rem+env(safe-area-inset-bottom))] px-4 text-[15px] md:text-[13px] leading-[1.5] font-normal">
-  <div class="max-w-[560px] md:ml-[var(--grid-axis-desktop)]">
-    <a
-      href={guestHref}
-      class="inline-flex items-center min-h-[40px] md:min-h-0 hover:opacity-55 transition-opacity"
-    >
-      ← {privacy.backLabel[lang]}
-    </a>
+<main class="flex-1 bg-white text-[#111111] pt-[96px] md:pt-36 text-[15px] md:text-[13px] leading-[1.5] font-normal">
+  <div class="privacy-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4">
+    <div class="privacy-content-col max-w-[560px]">
+      <a
+        href={guestHref}
+        class="inline-flex items-center min-h-[40px] md:min-h-0 hover:opacity-55 transition-opacity"
+      >
+        ← {privacy.backLabel[lang]}
+      </a>
 
-    <h1 class="mt-4 leading-[1.35]">
-      {privacy.title[lang]}
-    </h1>
-    <p class="mt-0.5 leading-[1.35]">{privacy.updated[lang]}</p>
+      <h1 class="mt-4 leading-[1.35]">
+        {privacy.title[lang]}
+      </h1>
+      <p class="mt-0.5 leading-[1.35]">{privacy.updated[lang]}</p>
 
-    <p class="mt-6">
-      {privacy.intro[lang]}
-    </p>
+      <p class="mt-6">
+        {privacy.intro[lang]}
+      </p>
 
-    <div class="mt-8 space-y-6">
-      {privacy.sections.map((section) => (
-        <section>
-          <h2 class="leading-[1.35]">
-            {section.heading[lang]}
-          </h2>
-          <p class="mt-1.5">
-            {section.text[lang]}
-            {section.appendContactEmail && (
-              <a
-                href={`mailto:${privacy.contactEmail}`}
-                class="underline underline-offset-4 hover:opacity-55 transition-opacity"
-              >
-                {privacy.contactEmail}
-              </a>
-            )}
-          </p>
-        </section>
-      ))}
+      <div class="mt-8 space-y-6">
+        {privacy.sections.map((section) => (
+          <section>
+            <h2 class="leading-[1.35]">
+              {section.heading[lang]}
+            </h2>
+            <p class="mt-1.5">
+              {section.text[lang]}
+              {section.appendContactEmail && (
+                <>
+                  {' '}
+                  <a
+                    href={`mailto:${privacy.contactEmail}`}
+                    class="underline underline-offset-4 hover:opacity-55 transition-opacity"
+                  >
+                    {privacy.contactEmail}
+                  </a>
+                </>
+              )}
+            </p>
+          </section>
+        ))}
+      </div>
     </div>
   </div>
 </main>
+
+<style>
+  @media (min-width: 768px) {
+    .privacy-editorial-grid {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      column-gap: 16px;
+    }
+
+    .privacy-content-col {
+      grid-column: 13 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .privacy-editorial-grid {
+      column-gap: var(--home-grid-gap);
+    }
+
+    .privacy-content-col {
+      grid-column: 9 / -1;
+    }
+  }
+</style>
