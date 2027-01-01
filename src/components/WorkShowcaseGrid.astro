@@ -17,7 +17,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
 <main
   data-work-showcase
   data-phase="idle"
-  class="work-showcase relative flex-1 min-h-0 flex flex-col bg-white pt-[48px] md:pt-[42px] overflow-hidden text-[#111111]"
+  class="work-showcase relative flex-1 min-h-0 flex flex-col bg-white pt-[48px] md:pt-[42px] text-[#111111]"
 >
   <!-- Intro Flash-Reel Stage: full-bleed cover sequence behind the titles on initial load -->
   <div
@@ -161,19 +161,9 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
     isolation: isolate;
   }
 
-  /* Intro Flash-Reel state */
-  .intro-stage {
-    transition:
-      opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
-      visibility 0s linear 150ms;
-  }
-
+  /* Intro Flash-Reel state: crisp frame-by-frame cut to white without half-transparent gray fade */
   .work-showcase[data-phase='ready'] .intro-stage,
-  .work-showcase[data-phase='idle'] .intro-stage {
-    opacity: 0;
-    visibility: hidden;
-  }
-
+  .work-showcase[data-phase='idle'] .intro-stage,
   .work-showcase[data-intro-settled='true'] .intro-stage {
     display: none;
   }
@@ -182,12 +172,12 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
     opacity: 1;
   }
 
-  /* Keep difference blend across both the intro reel and its 420ms fade-out so text smoothly lands on #111111 without flashing */
-  .work-showcase:not([data-intro-settled='true']) .work-list-col {
+  /* Invert typography cleanly over flashing opaque covers during intro */
+  .work-showcase[data-phase='intro'] .work-list-col {
     mix-blend-mode: difference;
   }
 
-  .work-showcase:not([data-intro-settled='true']) .work-row-title {
+  .work-showcase[data-phase='intro'] .work-row-title {
     color: #eeeeee;
   }
 
@@ -364,6 +354,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
       const MAX_EXTRA_WAIT_MS = 900;
 
       const allLoaded = Promise.all(introFrames.map(waitForCoverImage));
+      await Promise.race([waitForCoverImage(introFrames[0]), sleep(450)]);
 
       for (let i = 0; i < introFrames.length; i++) {
         introFrames.forEach((f, idx) => {
@@ -375,11 +366,10 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
       await Promise.race([allLoaded, sleep(MAX_EXTRA_WAIT_MS)]);
 
       root.dataset.phase = 'ready';
-      sessionStorage.setItem('ei_home_intro_seen', '1');
-
-      // Once fade-out completes, remove fixed intro layer from layout and prompt iOS Safari to re-sample white
-      await sleep(165);
       root.dataset.introSettled = 'true';
+      try {
+        sessionStorage.setItem('ei_home_intro_seen', '1');
+      } catch {}
       refreshSafariThemeColor();
     };
 
