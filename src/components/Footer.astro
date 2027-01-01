@@ -7,7 +7,6 @@ interface Props {
   compactDesktop?: boolean;
   compactMobile?: boolean;
   hideBackToTop?: boolean;
-  mobileDark?: boolean;
 }
 
 const {
@@ -15,7 +14,6 @@ const {
   compactDesktop = false,
   compactMobile = false,
   hideBackToTop = false,
-  mobileDark = false,
 } = Astro.props;
 const t = UI[lang];
 const instagramHref = 'https://www.instagram.com/evgeny.studio/';
@@ -23,8 +21,7 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
 
 <footer
   class:list={[
-    'relative z-20 w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium',
-    mobileDark ? 'text-white md:text-[#111111]' : 'text-[#111111]',
+    'w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium text-[#111111]',
     compactMobile
       ? 'pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
       : compactDesktop
@@ -57,7 +54,7 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
     )}
 
     <div class="site-footer-lang">
-      <LangSwitch lang={lang} mobileDark={mobileDark} />
+      <LangSwitch lang={lang} />
     </div>
   </div>
 </footer>

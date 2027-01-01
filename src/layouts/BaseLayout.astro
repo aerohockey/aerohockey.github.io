@@ -19,7 +19,7 @@ interface Props {
   activeNav?: 'work' | 'info';
   desktopLockViewport?: boolean;
   lockViewport?: boolean;
-  mobilePhotoBackdrop?: boolean;
+  homeIntro?: boolean;
   autoHideHeader?: boolean;
   ogImage?: ResolvedImage | ImageMetadata;
 }
@@ -31,7 +31,7 @@ const {
   activeNav,
   desktopLockViewport = false,
   lockViewport = false,
-  mobilePhotoBackdrop = false,
+  homeIntro = false,
   autoHideHeader = false,
   ogImage,
 } = Astro.props;
@@ -65,24 +65,11 @@ if (resolvedOg.kind === 'sanity') {
 ---
 
 <!doctype html>
-<html
-  lang={lang}
-  class:list={[
-    lockViewport ? 'h-full' : desktopLockViewport && 'md:h-full',
-    mobilePhotoBackdrop && 'max-md:bg-[#111111]',
-  ]}
->
+<html lang={lang} class={lockViewport ? 'h-full' : desktopLockViewport ? 'md:h-full' : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    {mobilePhotoBackdrop ? (
-      <>
-        <meta name="theme-color" content="#111111" media="(max-width: 767px)" />
-        <meta name="theme-color" content="#ffffff" media="(min-width: 768px)" />
-      </>
-    ) : (
-      <meta name="theme-color" content="#ffffff" />
-    )}
+    <meta name="theme-color" content="#ffffff" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalUrl} />
@@ -90,6 +77,22 @@ if (resolvedOg.kind === 'sanity') {
     <link rel="alternate" hreflang="ru" href={ruUrl} />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
+    {homeIntro && (
+      <script is:inline>
+        (() => {
+          try {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const navEntry = performance.getEntriesByType('navigation')[0];
+            const isReload = navEntry && navEntry.type === 'reload';
+            const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
+            document.documentElement.dataset.homeIntro =
+              reduced || (seen && !isReload) ? 'done' : 'active';
+          } catch {
+            document.documentElement.dataset.homeIntro = 'done';
+          }
+        })();
+      </script>
+    )}
 
     <!-- OpenGraph & Social Preview -->
     <meta property="og:type" content="website" />
@@ -107,7 +110,6 @@ if (resolvedOg.kind === 'sanity') {
   <body
     class:list={[
       'bg-white text-[#111111] font-sans antialiased overflow-x-clip min-h-svh flex flex-col',
-      mobilePhotoBackdrop && 'max-md:bg-[#111111] max-md:text-white',
       lockViewport
         ? 'h-svh min-h-0 overflow-hidden'
         : desktopLockViewport && 'md:h-full md:min-h-0 md:overflow-hidden',
@@ -117,7 +119,6 @@ if (resolvedOg.kind === 'sanity') {
       lang={lang}
       activeNav={activeNav}
       autoHide={autoHideHeader}
-      mobileDark={mobilePhotoBackdrop}
     />
     <slot />
     <Footer
@@ -125,7 +126,6 @@ if (resolvedOg.kind === 'sanity') {
       compactDesktop={desktopLockViewport || lockViewport}
       compactMobile={lockViewport}
       hideBackToTop={lockViewport}
-      mobileDark={mobilePhotoBackdrop}
     />
   </body>
 </html>

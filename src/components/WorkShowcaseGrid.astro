@@ -12,27 +12,25 @@ interface Props {
 const { lang } = Astro.props;
 const [allProjects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
 const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5);
-const firstHref = projects[0] ? getProjectPath(lang, projects[0].slug) : '#';
-const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
 ---
 
 <main
   data-work-showcase
   data-phase="idle"
-  class="work-showcase relative flex-1 min-h-0 flex flex-col bg-[#111111] md:bg-white pt-[48px] md:pt-[42px] overflow-hidden text-white md:text-[#111111]"
+  class="work-showcase relative flex-1 min-h-0 flex flex-col bg-white pt-[48px] md:pt-[42px] overflow-hidden text-[#111111]"
 >
-  <!-- Backdrop Stage: flash-reel on desktop (fades to white), persistent active cover on mobile -->
+  <!-- Intro Flash-Reel Stage: full-bleed cover sequence behind the titles on initial load -->
   <div
     data-intro-stage
     aria-hidden="true"
-    class="intro-stage fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#111111] md:bg-transparent"
+    class="intro-stage fixed top-[6px] bottom-[6px] inset-x-0 md:inset-0 z-0 pointer-events-none overflow-hidden"
   >
     {projects.map((project, index) => {
       const introImage = project.coverVideo?.poster ?? project.cover;
       return (
         <div
           data-intro-frame={index}
-          class="intro-frame absolute inset-0 w-full h-full bg-[#111111] md:bg-[#f5f5f3] opacity-0"
+          class="intro-frame absolute inset-0 w-full h-full bg-[#f5f5f3] opacity-0"
         >
           <ResponsiveImage
             image={introImage}
@@ -43,47 +41,19 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
             loading="eager"
             draggable={false}
           />
-          {project.coverVideo && (
-            <video
-              data-backdrop-video
-              src={project.coverVideo.src}
-              poster={getPosterUrl(project.coverVideo.poster ?? project.cover)}
-              muted
-              loop
-              playsinline
-              preload="metadata"
-              class="hidden md:hidden w-full h-full object-cover absolute inset-0"
-            />
-          )}
         </div>
       );
     })}
   </div>
-
-  <!-- Subtle dark gradient scrim on mobile so white typography remains legible over any cover -->
-  <div
-    aria-hidden="true"
-    class="fixed inset-0 z-[1] pointer-events-none md:hidden bg-gradient-to-b from-black/45 via-black/30 to-black/50"
-  ></div>
 
   <!-- Pre-paint phase gate: runs before first paint to avoid flicker on back-navigation -->
   <script is:inline>
     (() => {
       const root = document.querySelector('[data-work-showcase]');
       if (!root) return;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const navEntry = performance.getEntriesByType('navigation')[0];
-      const isReload = navEntry && navEntry.type === 'reload';
-      const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
-      if (reduced || (seen && !isReload)) {
+      if (document.documentElement.dataset.homeIntro !== 'active') {
         root.dataset.phase = 'ready';
         root.dataset.introSettled = 'true';
-        if (!window.matchMedia('(min-width: 768px)').matches) {
-          const firstFrame = root.querySelector('[data-intro-frame="0"]');
-          const firstRow = root.querySelector('[data-project-row="0"]');
-          if (firstFrame) firstFrame.dataset.active = 'true';
-          if (firstRow) firstRow.dataset.active = 'true';
-        }
       } else {
         root.dataset.phase = 'intro';
       }
@@ -109,30 +79,14 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
             <a
               href={href}
               data-project-row={index}
-              data-project-href={href}
               class="work-row group relative flex items-center py-2 md:py-2.5 lg:py-3 focus:outline-none"
             >
-              <h2 class="work-row-title min-w-0 text-[clamp(1.85rem,9.2vw,2.8rem)] md:text-[clamp(2.4rem,4vw,4.5rem)] leading-[1.04] tracking-[-0.035em] font-medium md:whitespace-nowrap">
+              <h2 class="work-row-title min-w-0 text-[clamp(1.85rem,9.5vw,2.85rem)] md:text-[clamp(2.4rem,4vw,4.5rem)] leading-[1.04] tracking-[-0.035em] font-medium md:whitespace-nowrap">
                 {project.title[lang]}
               </h2>
-              <span
-                aria-hidden="true"
-                class="work-row-dot shrink-0 ml-2.5 w-1.5 h-1.5 rounded-full bg-white md:hidden"
-              ></span>
             </a>
           );
         })}
-
-        <!-- Mobile View action link for currently active project -->
-        <div class="absolute left-0 top-full mt-5 md:hidden">
-          <a
-            data-mobile-view-link
-            href={firstHref}
-            class="mobile-view-link inline-flex items-center py-1 text-[16px] leading-[1.35] tracking-[-0.01em] font-medium text-white underline underline-offset-4 decoration-white/50 hover:opacity-75 transition-opacity"
-          >
-            {viewLabel}
-          </a>
-        </div>
       </nav>
 
       <!-- Desktop Hover Preview Stage (right rails, non-interactive) -->
@@ -203,98 +157,43 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
     isolation: isolate;
   }
 
-  /* Backdrop frame crossfade */
-  .intro-frame {
-    transition: opacity 120ms ease-out;
+  /* Intro Flash-Reel state */
+  .intro-stage {
+    transition:
+      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+      visibility 0s linear 420ms;
   }
 
-  .work-showcase[data-phase='ready'] .intro-frame {
-    transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1);
+  .work-showcase[data-phase='ready'] .intro-stage,
+  .work-showcase[data-phase='idle'] .intro-stage {
+    opacity: 0;
+    visibility: hidden;
+  }
+
+  .work-showcase[data-intro-settled='true'] .intro-stage {
+    display: none;
   }
 
   .intro-frame[data-active='true'] {
     opacity: 1;
   }
 
-  /* Mobile (< 768px): white typography over full-screen active cover */
-  @media (max-width: 767px) {
-    .work-row-title {
-      color: rgba(255, 255, 255, 0.52);
-      transition:
-        color 220ms ease-out,
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .work-row[data-active='true'] .work-row-title {
-      color: #ffffff;
-    }
-
-    .work-row-dot {
-      opacity: 0;
-      transform: scale(0.5);
-      transition:
-        opacity 200ms ease-out,
-        transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .work-row[data-active='true'] .work-row-dot {
-      opacity: 1;
-      transform: scale(1);
-    }
-
-    .work-showcase[data-phase='intro'] .work-row-title {
-      color: rgba(255, 255, 255, 0.85);
-    }
-
-    .work-showcase[data-phase='intro'] .work-row-dot,
-    .work-showcase[data-phase='intro'] .mobile-view-link {
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .mobile-view-link {
-      transition: opacity 280ms ease-out;
-    }
+  /* Ready state: crisp #111111 typography on pure white */
+  .work-row-title {
+    color: #111111;
+    transform-origin: left center;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms ease-out;
   }
 
-  /* Desktop (768px+): flash-reel intro fades to pure white, titles invert during intro then stay #111111 */
+  /* Keep all titles crisp black; nudge and subtly scale the hovered/focused title */
+  .work-row[data-active='true'] .work-row-title {
+    transform: translateX(8px) scale(1.035);
+  }
+
+  /* Desktop 24-column rail grid */
   @media (min-width: 768px) {
-    .intro-stage {
-      transition:
-        opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-        visibility 0s linear 420ms;
-    }
-
-    .work-showcase[data-phase='ready'] .intro-stage,
-    .work-showcase[data-phase='idle'] .intro-stage {
-      opacity: 0;
-      visibility: hidden;
-    }
-
-    .work-showcase[data-intro-settled='true'] .intro-stage {
-      display: none;
-    }
-
-    .work-showcase[data-phase='intro'] .work-list-col {
-      mix-blend-mode: difference;
-    }
-
-    .work-showcase[data-phase='intro'] .work-row-title {
-      color: #eeeeee;
-    }
-
-    .work-row-title {
-      color: #111111;
-      transform-origin: left center;
-      transition:
-        transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-        color 220ms ease-out;
-    }
-
-    .work-row[data-active='true'] .work-row-title {
-      transform: translateX(8px) scale(1.035);
-    }
-
     .work-stage-grid {
       display: grid;
       grid-template-columns: repeat(24, minmax(0, 1fr));
@@ -342,10 +241,7 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
 
   @media (prefers-reduced-motion: reduce) {
     .intro-stage,
-    .intro-frame,
     .work-row-title,
-    .work-row-dot,
-    .mobile-view-link,
     .hover-card {
       transition: none !important;
     }
@@ -359,30 +255,14 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
     const listEl = root.querySelector<HTMLElement>('[data-project-list]');
     const rows = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-project-row]'));
     const hoverCards = Array.from(root.querySelectorAll<HTMLElement>('[data-hover-card]'));
-    const mobileViewLink = root.querySelector<HTMLAnchorElement>('[data-mobile-view-link]');
 
-    const desktopQuery = window.matchMedia('(min-width: 768px)');
-    const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
-
+    // -----------------------------------------------------------------------
+    // 1. Hover / Focus Preview Interaction
+    // -----------------------------------------------------------------------
     let activeIndex: number | null = null;
 
-    const showBackdropFrame = (frameIndex: number | null, playVideo = false) => {
-      introFrames.forEach((frame, idx) => {
-        const isActive = idx === frameIndex;
-        frame.dataset.active = isActive ? 'true' : 'false';
-        const video = frame.querySelector<HTMLVideoElement>('[data-backdrop-video]');
-        if (video) {
-          if (isActive && playVideo && !desktopQuery.matches) {
-            video.classList.remove('hidden');
-            video.play().catch(() => {});
-          } else {
-            video.pause();
-          }
-        }
-      });
-    };
-
     const setActiveProject = (nextIndex: number | null) => {
+      if (nextIndex === activeIndex) return;
       activeIndex = nextIndex;
 
       rows.forEach((row, idx) => {
@@ -401,17 +281,11 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
           }
         }
       });
-
-      if (!desktopQuery.matches) {
-        const mobileIndex = nextIndex ?? 0;
-        showBackdropFrame(mobileIndex, root.dataset.phase === 'ready');
-        if (mobileViewLink && rows[mobileIndex]) {
-          mobileViewLink.href = rows[mobileIndex].dataset.projectHref || rows[mobileIndex].href;
-        }
-      }
     };
 
-    // Desktop hover & keyboard focus
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
     if (supportsHover) {
       rows.forEach((row, index) => {
         row.addEventListener('mouseenter', () => {
@@ -426,44 +300,25 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
 
       if (listEl) {
         listEl.addEventListener('mouseleave', () => {
-          if (!desktopQuery.matches) return;
           setActiveProject(null);
         });
         listEl.addEventListener('focusout', (e) => {
-          if (!desktopQuery.matches) return;
           const related = e.relatedTarget as Node | null;
           if (!related || !listEl.contains(related)) {
             setActiveProject(null);
           }
         });
       }
-    }
 
-    // Mobile two-tap: 1st tap switches full-screen backdrop + marker; 2nd tap (or "View") opens project
-    rows.forEach((row, index) => {
-      row.addEventListener('click', (e) => {
-        if (desktopQuery.matches) return;
-        if (root.dataset.phase === 'intro') {
-          e.preventDefault();
-          return;
-        }
-        if (activeIndex !== index) {
-          e.preventDefault();
-          setActiveProject(index);
+      window.addEventListener('resize', () => {
+        if (!desktopQuery.matches) {
+          setActiveProject(null);
         }
       });
-    });
-
-    window.addEventListener('resize', () => {
-      if (desktopQuery.matches) {
-        setActiveProject(null);
-      } else {
-        setActiveProject(activeIndex ?? 0);
-      }
-    });
+    }
 
     // -----------------------------------------------------------------------
-    // Intro Flash-Reel Preloader (desktop fades to white; mobile lands on 0)
+    // 2. Intro Flash-Reel Sequence (runs while covers preload, then clears)
     // -----------------------------------------------------------------------
     const waitForCoverImage = (frame: HTMLElement): Promise<void> => {
       const img = frame.querySelector<HTMLImageElement>('img');
@@ -478,8 +333,7 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const refreshSafariThemeColor = () => {
-      if (!desktopQuery.matches) return;
-      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"][media="(min-width: 768px)"]');
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       if (!meta) return;
       meta.setAttribute('content', '#fefefe');
       window.requestAnimationFrame(() => {
@@ -489,11 +343,9 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
 
     const runIntro = async () => {
       if (root.dataset.phase !== 'intro' || introFrames.length === 0) {
+        document.documentElement.dataset.homeIntro = 'done';
         root.dataset.phase = 'ready';
         root.dataset.introSettled = 'true';
-        if (!desktopQuery.matches) {
-          setActiveProject(0);
-        }
         return;
       }
 
@@ -501,25 +353,29 @@ const viewLabel = lang === 'ru' ? 'Смотреть' : 'View';
       const MAX_EXTRA_WAIT_MS = 900;
 
       const allLoaded = Promise.all(introFrames.map(waitForCoverImage));
+      await Promise.race([waitForCoverImage(introFrames[0]), sleep(500)]);
 
-      // Flash covers one by one (on mobile, cycle 1..N-1 first or 0..N-1 then settle on 0)
       for (let i = 0; i < introFrames.length; i++) {
-        showBackdropFrame(i, false);
+        introFrames.forEach((f, idx) => {
+          f.dataset.active = idx === i ? 'true' : 'false';
+        });
         await sleep(STEP_MS);
       }
 
       await Promise.race([allLoaded, sleep(MAX_EXTRA_WAIT_MS)]);
 
+      document.documentElement.dataset.homeIntroReveal = 'true';
+      document.documentElement.dataset.homeIntro = 'done';
       root.dataset.phase = 'ready';
-      sessionStorage.setItem('ei_home_intro_seen', '1');
+      try {
+        sessionStorage.setItem('ei_home_intro_seen', '1');
+      } catch {}
 
-      if (!desktopQuery.matches) {
-        setActiveProject(0);
-      } else {
-        await sleep(440);
-        root.dataset.introSettled = 'true';
-        refreshSafariThemeColor();
-      }
+      // Once fade-out + typography reveal complete, remove fixed intro layer and prompt iOS Safari to re-sample white
+      await sleep(500);
+      root.dataset.introSettled = 'true';
+      delete document.documentElement.dataset.homeIntroReveal;
+      refreshSafariThemeColor();
     };
 
     runIntro();
