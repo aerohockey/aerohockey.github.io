@@ -6,7 +6,6 @@ interface Props {
   lang: Lang;
   compactDesktop?: boolean;
   compactMobile?: boolean;
-  hideBackToTop?: boolean;
   fixedFooter?: boolean;
 }
 
@@ -14,7 +13,6 @@ const {
   lang,
   compactDesktop = false,
   compactMobile = false,
-  hideBackToTop = false,
   fixedFooter = false,
 } = Astro.props;
 const t = UI[lang];
@@ -46,18 +44,6 @@ const useBlend = compactMobile || fixedFooter;
       </a>
     </div>
 
-    {!hideBackToTop && (
-      <div class="site-footer-top">
-        <button
-          type="button"
-          data-scroll-top
-          class="pointer-events-auto inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150 cursor-pointer"
-        >
-          {t.backToTop}
-        </button>
-      </div>
-    )}
-
     <div class="site-footer-lang">
       <LangSwitch lang={lang} blendMode={useBlend} />
     </div>
@@ -77,12 +63,8 @@ const useBlend = compactMobile || fixedFooter;
       grid-column: 1 / span 12;
     }
 
-    .site-footer-top {
-      grid-column: 13 / span 6;
-    }
-
     .site-footer-lang {
-      grid-column: 19 / span 6;
+      grid-column: 13 / span 12;
       justify-self: end;
     }
   }
@@ -93,32 +75,12 @@ const useBlend = compactMobile || fixedFooter;
     }
 
     .site-footer-social {
-      grid-column: 1 / span 8;
-    }
-
-    .site-footer-top {
-      grid-column: 9 / span 8;
-      justify-self: start;
+      grid-column: 1 / span 12;
     }
 
     .site-footer-lang {
-      grid-column: 17 / span 8;
+      grid-column: 13 / span 12;
       justify-self: end;
     }
   }
 </style>
-
-<script>
-  const topButton = document.querySelector<HTMLButtonElement>('[data-scroll-top]');
-  if (topButton) {
-    topButton.addEventListener('click', () => {
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const behavior: ScrollBehavior = reduced ? 'auto' : 'smooth';
-      const horizontalTrack = document.querySelector<HTMLElement>('[data-horizontal-track]');
-      if (horizontalTrack && horizontalTrack.scrollLeft > 0) {
-        horizontalTrack.scrollTo({ left: 0, behavior });
-      }
-      window.scrollTo({ top: 0, behavior });
-    });
-  }
-</script>
