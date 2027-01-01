@@ -37,12 +37,12 @@ const contactLabels = {
     >
       <video
         src={aboutVideo.src}
-        poster={getPosterUrl(aboutVideo.poster)}
+        poster={aboutVideo.poster ? getPosterUrl(aboutVideo.poster) : undefined}
         autoplay
         muted
         loop
         playsinline
-        preload="metadata"
+        preload="auto"
         class="w-full h-full object-cover grayscale contrast-[1.06] brightness-[0.58] block select-none"
       />
     </div>
@@ -158,13 +158,13 @@ const contactLabels = {
         >
           <video
             src={aboutVideo.src}
-            poster={getPosterUrl(aboutVideo.poster)}
+            poster={aboutVideo.poster ? getPosterUrl(aboutVideo.poster) : undefined}
             aria-label={settings.aboutPortraitAlt[lang]}
             autoplay
             muted
             loop
             playsinline
-            preload="metadata"
+            preload="auto"
             class="w-full h-full object-cover grayscale block select-none"
           />
         </div>

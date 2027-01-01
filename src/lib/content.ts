@@ -929,7 +929,7 @@ function normalizeSiteSettings(raw: any): CmsSiteSettings {
   const aboutVideo = aboutVideoSrc
     ? {
         src: aboutVideoSrc,
-        poster: resolveSanityImage(raw.aboutVideo?.poster) ?? aboutPortrait,
+        poster: resolveSanityImage(raw.aboutVideo?.poster),
         aspectRatio:
           typeof raw.aboutVideo?.aspectRatio === 'number' &&
           raw.aboutVideo.aspectRatio > 0

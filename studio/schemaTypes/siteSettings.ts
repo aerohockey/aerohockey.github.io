@@ -134,7 +134,7 @@ export const siteSettings = defineType({
         }),
         defineField({
           name: 'poster',
-          title: 'Poster image (falls back to About portrait if empty)',
+          title: 'Poster image (optional — uses first video frame if empty)',
           type: 'image',
           options: {
             hotspot: true,
