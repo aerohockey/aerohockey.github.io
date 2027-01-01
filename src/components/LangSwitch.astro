@@ -12,16 +12,20 @@ const { lang, class: className = '', blendMode = false, mobileDark = false } = A
 const pathname = Astro.url.pathname;
 const enHref = getAlternateLangPath(pathname, 'en');
 const ruHref = getAlternateLangPath(pathname, 'ru');
-const activeColor = mobileDark
-  ? 'text-[#eeeeee] md:text-[#111111]'
-  : blendMode
-    ? 'text-[#eeeeee]'
-    : 'text-[#111111]';
-const inactiveColor = mobileDark
-  ? 'text-white/55 hover:text-[#eeeeee] md:text-[#9a9a9a] md:hover:text-[#111111]'
-  : blendMode
-    ? 'text-[#656565] hover:text-[#eeeeee]'
-    : 'text-[#9a9a9a] hover:text-[#111111]';
+const activeColor = mobileDark && blendMode
+  ? 'text-[#eeeeee]'
+  : mobileDark
+    ? 'text-[#eeeeee] md:text-[#111111]'
+    : blendMode
+      ? 'text-[#eeeeee]'
+      : 'text-[#111111]';
+const inactiveColor = mobileDark && blendMode
+  ? 'text-white/55 hover:text-[#eeeeee] md:text-[#656565] md:hover:text-[#eeeeee]'
+  : mobileDark
+    ? 'text-white/55 hover:text-[#eeeeee] md:text-[#9a9a9a] md:hover:text-[#111111]'
+    : blendMode
+      ? 'text-[#656565] hover:text-[#eeeeee]'
+      : 'text-[#9a9a9a] hover:text-[#111111]';
 ---
 
 <div
