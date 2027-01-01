@@ -1,5 +1,4 @@
 ---
-import LangSwitch from './LangSwitch.astro';
 import {
   UI,
   getHomePath,
@@ -33,7 +32,7 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
     autoHide && 'will-change-transform',
   ]}
 >
-  <div class="site-header-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex items-center justify-between gap-x-2 text-[15px] md:text-[13px] leading-[1.35] tracking-normal">
+  <div class="site-header-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex items-center justify-between gap-x-2 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em]">
     <!-- Rail 1 (Col 1): Brand -->
     <div class="site-header-brand shrink-0 min-w-0">
       <a
@@ -44,7 +43,16 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
       </a>
     </div>
 
-    <!-- Rail 2 (Col 13 on tablet 2-col, Col 9 on desktop 24-col): Navigation -->
+    <!-- Rail 2 (Col 9 on desktop 24-col): Quiet role tagline, omitted on About -->
+    <div class="site-header-tagline hidden lg:flex min-w-0">
+      {activeNav !== 'info' && headerTagline && (
+        <span class="text-[#656565] font-medium whitespace-nowrap truncate">
+          {headerTagline}
+        </span>
+      )}
+    </div>
+
+    <!-- Top-right corner: Navigation -->
     <nav
       aria-label="Main navigation"
       class="site-header-nav flex items-center shrink-0 gap-x-3.5 md:gap-x-5 min-w-0"
@@ -64,20 +72,6 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
         {t.info}
       </a>
     </nav>
-
-    <!-- Rail 3 (Col 17 on desktop 24-col): Quiet role tagline, omitted on About -->
-    <div class="site-header-tagline hidden lg:flex min-w-0">
-      {activeNav !== 'info' && headerTagline && (
-        <span class="text-[#656565] font-medium whitespace-nowrap truncate">
-          {headerTagline}
-        </span>
-      )}
-    </div>
-
-    <!-- Rail 4 (Col 24 right edge): Language switcher -->
-    <div class="site-header-lang pointer-events-auto shrink-0">
-      <LangSwitch lang={lang} />
-    </div>
   </div>
 </header>
 
@@ -95,11 +89,7 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
     }
 
     .site-header-nav {
-      grid-column: 13 / span 8;
-    }
-
-    .site-header-lang {
-      grid-column: 21 / span 4;
+      grid-column: 13 / span 12;
       justify-self: end;
     }
   }
@@ -113,16 +103,12 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
       grid-column: 1 / span 8;
     }
 
-    .site-header-nav {
+    .site-header-tagline {
       grid-column: 9 / span 8;
     }
 
-    .site-header-tagline {
-      grid-column: 17 / span 6;
-    }
-
-    .site-header-lang {
-      grid-column: 23 / span 2;
+    .site-header-nav {
+      grid-column: 17 / span 8;
       justify-self: end;
     }
   }

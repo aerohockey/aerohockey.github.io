@@ -153,8 +153,8 @@ export const PROJECTS: ProjectItem[] = [
       ru: 'Скоро · iOS',
     },
     title: {
-      en: 'Guest',
-      ru: 'Guest',
+      en: 'Guest App',
+      ru: 'Приложение Guest',
     },
     subtitle: {
       en: 'One photographer every week',
@@ -184,8 +184,8 @@ export const PROJECTS: ProjectItem[] = [
       ru: 'Frantsuza Bistrot',
     },
     title: {
-      en: 'Frantsuza Bistrot × Ivan Frolukhin',
-      ru: 'Frantsuza Bistrot × Иван Фролухин',
+      en: 'Frantsuza Bistrot',
+      ru: 'Frantsuza Bistrot',
     },
     subtitle: {
       en: 'Portrait & kitchen series',
@@ -299,8 +299,8 @@ export const PROJECTS: ProjectItem[] = [
       ru: 'Casper',
     },
     title: {
-      en: 'Casper × Roman Kiselyov',
-      ru: 'Casper × Роман Киселёв',
+      en: 'Casper',
+      ru: 'Casper',
     },
     subtitle: {
       en: 'Editorial direction & photography',
@@ -341,8 +341,8 @@ export const PROJECTS: ProjectItem[] = [
       ru: 'Портрет и студия',
     },
     title: {
-      en: 'Artist Sasha Braulov',
-      ru: 'Художник Саша Браулов',
+      en: 'Sasha Braulov',
+      ru: 'Саша Браулов',
     },
     subtitle: {
       en: 'Studio & character study',

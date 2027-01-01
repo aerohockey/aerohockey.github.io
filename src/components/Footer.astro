@@ -1,50 +1,60 @@
 ---
+import LangSwitch from './LangSwitch.astro';
 import { UI, type Lang } from '../i18n/ui';
 
 interface Props {
   lang: Lang;
   compactDesktop?: boolean;
+  compactMobile?: boolean;
+  hideBackToTop?: boolean;
 }
 
-const { lang, compactDesktop = false } = Astro.props;
+const {
+  lang,
+  compactDesktop = false,
+  compactMobile = false,
+  hideBackToTop = false,
+} = Astro.props;
 const t = UI[lang];
 const instagramHref = 'https://www.instagram.com/evgeny.studio/';
 ---
 
 <footer
   class:list={[
-    'w-full shrink-0 text-[15px] md:text-[13px] leading-[1.35] font-medium text-[#111111]',
-    compactDesktop
-      ? 'pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-3'
-      : 'pt-20 md:pt-24 lg:pt-32 pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-8',
+    'w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium text-[#111111]',
+    compactMobile
+      ? 'pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
+      : compactDesktop
+        ? 'pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
+        : 'pt-20 md:pt-24 lg:pt-32 pb-[calc(2rem+env(safe-area-inset-bottom))] md:pb-8',
   ]}
 >
-  <div class="site-footer-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-3">
-    <div class="site-footer-copy order-2 md:order-none text-[#9a9a9a] tabular-nums">
-      {t.copyright}
+  <div class="site-footer-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-row items-center justify-between gap-3">
+    <div class="site-footer-social">
+      <a
+        href={instagramHref}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
+      >
+        {t.instagram}
+      </a>
     </div>
 
-    <div class="order-1 md:order-none flex items-center justify-between md:contents">
-      <div class="site-footer-social">
-        <a
-          href={instagramHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          class="inline-block py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
-        >
-          {t.instagram}
-        </a>
-      </div>
-
+    {!hideBackToTop && (
       <div class="site-footer-top">
         <button
           type="button"
           data-scroll-top
-          class="inline-block py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150 cursor-pointer"
+          class="inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150 cursor-pointer"
         >
           {t.backToTop}
         </button>
       </div>
+    )}
+
+    <div class="site-footer-lang">
+      <LangSwitch lang={lang} />
     </div>
   </div>
 </footer>
@@ -58,15 +68,15 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
       align-items: baseline;
     }
 
-    .site-footer-copy {
+    .site-footer-social {
       grid-column: 1 / span 12;
     }
 
-    .site-footer-social {
+    .site-footer-top {
       grid-column: 13 / span 6;
     }
 
-    .site-footer-top {
+    .site-footer-lang {
       grid-column: 19 / span 6;
       justify-self: end;
     }
@@ -77,15 +87,16 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
       column-gap: var(--home-grid-gap);
     }
 
-    .site-footer-copy {
+    .site-footer-social {
       grid-column: 1 / span 8;
     }
 
-    .site-footer-social {
+    .site-footer-top {
       grid-column: 9 / span 8;
+      justify-self: start;
     }
 
-    .site-footer-top {
+    .site-footer-lang {
       grid-column: 17 / span 8;
       justify-self: end;
     }

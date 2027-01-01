@@ -3,7 +3,6 @@ import ResponsiveImage from './ResponsiveImage.astro';
 import { COVER_ASPECT_RATIOS } from '../data/projects';
 import { getProjectPath, type Lang } from '../i18n/ui';
 import { getProjects, getSiteSettings } from '../lib/content';
-import { computeHomeGridLayout, type HomeGridConfig } from '../lib/homeGrid';
 import { getPosterUrl } from '../lib/sanity';
 
 interface Props {
@@ -11,117 +10,357 @@ interface Props {
 }
 
 const { lang } = Astro.props;
-const [projects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
-const gridPlacements = computeHomeGridLayout(
-  projects.map((project) => ({
-    coverAspect: project.coverAspect,
-    homeGrid: (project as { homeGrid?: HomeGridConfig }).homeGrid,
-  }))
-);
+const [allProjects, settings] = await Promise.all([getProjects(), getSiteSettings()]);
+const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5);
 ---
 
-<main class="flex-1 min-h-0 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] text-[15px] md:text-[13px] leading-[1.35] font-medium text-[#111111]">
-  <div class="w-full max-w-[var(--home-max-width)] mx-auto px-4 flex-1 flex flex-col">
-    <!-- Quiet positioning statement (mobile & tablet, hidden on lg+ where tagline sits on Rail 3 in Header) -->
-    <div class="mb-8 md:mb-10 lg:hidden">
-      <h1 class="max-w-[360px] sm:max-w-[400px] leading-[1.5]">
-        {settings.homeStatement[lang]}
-      </h1>
-    </div>
+<main
+  data-work-showcase
+  data-phase="idle"
+  class="work-showcase relative flex-1 min-h-0 flex flex-col bg-white pt-[76px] md:pt-[var(--page-top-desktop)] overflow-hidden text-[#111111]"
+>
+  <!-- Intro Flash-Reel Stage: full-bleed cover sequence behind the titles on initial load -->
+  <div
+    data-intro-stage
+    aria-hidden="true"
+    class="intro-stage fixed inset-0 z-0 pointer-events-none overflow-hidden"
+  >
+    {projects.map((project, index) => {
+      const introImage = project.coverVideo?.poster ?? project.cover;
+      return (
+        <div
+          data-intro-frame={index}
+          class="intro-frame absolute inset-0 w-full h-full bg-[#f5f5f3] opacity-0"
+        >
+          <ResponsiveImage
+            image={introImage}
+            alt=""
+            width={1920}
+            sizes="100vw"
+            class="w-full h-full object-cover"
+            loading="eager"
+            draggable={false}
+          />
+        </div>
+      );
+    })}
+  </div>
 
-    <!-- 1-col stack on mobile, 2-col grid on tablet, 24-col rail-locked mixed editorial grid on desktop -->
-    <div class="work-editorial-grid flex flex-col gap-9 w-full">
-      {projects.map((project, index) => {
-        const href = getProjectPath(lang, project.slug);
-        const ratio = COVER_ASPECT_RATIOS[project.coverAspect];
-        const placement = gridPlacements[index];
-        return (
-          <article
-            data-solo={placement.isSolo ? 'true' : undefined}
-            style={`--col-start: ${placement.colStart}; --col-span: ${placement.colSpan}; --grid-row: ${placement.gridRow}; --offset-y: ${placement.offsetYCss};`}
-            class="work-editorial-card w-full flex flex-col"
-          >
+  <!-- Pre-paint phase gate: runs before first paint to avoid flicker on back-navigation -->
+  <script is:inline>
+    (() => {
+      const root = document.querySelector('[data-work-showcase]');
+      if (!root) return;
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const navEntry = performance.getEntriesByType('navigation')[0];
+      const isReload = navEntry && navEntry.type === 'reload';
+      const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
+      if (reduced || (seen && !isReload)) {
+        root.dataset.phase = 'ready';
+      } else {
+        root.dataset.phase = 'intro';
+      }
+    })();
+  </script>
+
+  <div class="w-full max-w-[var(--home-max-width)] mx-auto px-4 flex-1 min-h-0 flex flex-col justify-center">
+    <!-- Positioning statement: kept semantic for screen readers, temporarily hidden visually -->
+    <h1 class="sr-only">
+      {settings.homeStatement[lang]}
+    </h1>
+
+    <div class="work-stage-grid relative w-full md:h-full md:min-h-0">
+      <!-- Pure Typographic Project List -->
+      <nav
+        aria-label={lang === 'ru' ? 'Проекты' : 'Projects'}
+        data-project-list
+        class="work-list-col relative z-10 flex flex-col"
+      >
+        {projects.map((project, index) => {
+          const href = getProjectPath(lang, project.slug);
+          return (
             <a
               href={href}
-              class="group flex flex-col w-full focus:outline-none"
+              data-project-row={index}
+              class="work-row group relative flex items-center py-2 md:py-2.5 lg:py-3 focus:outline-none"
             >
-              <div class="mb-2.5 md:mb-3">
-                <h2>
-                  {project.title[lang]}
-                </h2>
-                <p class="mt-0.5 text-[#9a9a9a]">
-                  {project.role[lang]}
-                </p>
-              </div>
+              <h2 class="work-row-title min-w-0 text-[clamp(2.25rem,10.5vw,3rem)] md:text-[clamp(2.4rem,4vw,4.5rem)] leading-[1.04] tracking-[-0.035em] font-medium md:whitespace-nowrap">
+                {project.title[lang]}
+              </h2>
+            </a>
+          );
+        })}
+      </nav>
 
+      <!-- Desktop Hover Preview Stage (right rails, non-interactive) -->
+      <aside
+        aria-hidden="true"
+        data-hover-stage
+        class="work-preview-col hidden md:flex items-center pointer-events-none"
+      >
+        <div class="relative w-full max-w-[440px] xl:max-w-[500px] ml-auto">
+          {projects.map((project, index) => {
+            const ratio = COVER_ASPECT_RATIOS[project.coverAspect];
+            const captionLine =
+              [project.role[lang], project.year].filter(Boolean).join(' · ') ||
+              project.subtitle[lang] ||
+              '';
+            return (
               <div
-                style={`aspect-ratio: ${ratio};`}
-                class="w-full overflow-hidden bg-[#f5f5f3]"
+                data-hover-card={index}
+                class="hover-card absolute right-0 top-1/2 w-full flex flex-col items-end opacity-0"
               >
-                {project.coverVideo ? (
-                  <video
-                    src={project.coverVideo.src}
-                    poster={getPosterUrl(project.coverVideo.poster ?? project.cover)}
-                    aria-label={project.coverAlt[lang]}
-                    autoplay
-                    muted
-                    loop
-                    playsinline
-                    preload="metadata"
-                    class="w-full h-full object-cover transition-opacity duration-500 ease-out group-hover:opacity-80"
-                  />
-                ) : (
-                  <ResponsiveImage
-                    image={project.cover}
-                    alt={project.coverAlt[lang]}
-                    width={1600}
-                    sizes="(max-width: 767px) calc(100vw - 32px), (max-width: 1023px) 48vw, 40vw"
-                    class="w-full h-full object-cover transition-opacity duration-500 ease-out group-hover:opacity-80"
-                    loading={index < 3 ? 'eager' : 'lazy'}
-                    draggable={false}
-                  />
+                <div
+                  style={`aspect-ratio: ${ratio}; width: min(100%, calc(52svh * ${ratio}));`}
+                  class="overflow-hidden bg-[#f5f5f3]"
+                >
+                  {project.coverVideo ? (
+                    <video
+                      data-hover-video
+                      src={project.coverVideo.src}
+                      poster={getPosterUrl(project.coverVideo.poster ?? project.cover)}
+                      muted
+                      loop
+                      playsinline
+                      preload="metadata"
+                      class="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <ResponsiveImage
+                      image={project.cover}
+                      alt={project.coverAlt[lang]}
+                      width={1400}
+                      sizes="(max-width: 1023px) 38vw, 500px"
+                      class="w-full h-full object-cover"
+                      loading="eager"
+                      draggable={false}
+                    />
+                  )}
+                </div>
+
+                {captionLine && (
+                  <p
+                    style={`width: min(100%, calc(52svh * ${ratio}));`}
+                    class="mt-3 text-[15px] leading-[1.35] tracking-[-0.01em] font-medium text-[#9a9a9a] tabular-nums"
+                  >
+                    {captionLine}
+                  </p>
                 )}
               </div>
-            </a>
-          </article>
-        );
-      })}
+            );
+          })}
+        </div>
+      </aside>
     </div>
   </div>
 </main>
 
 <style>
+  .work-showcase {
+    isolation: isolate;
+  }
+
+  /* Intro Flash-Reel state */
+  .intro-stage {
+    transition: opacity 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .work-showcase[data-phase='ready'] .intro-stage,
+  .work-showcase[data-phase='idle'] .intro-stage {
+    opacity: 0;
+  }
+
+  .intro-frame[data-active='true'] {
+    opacity: 1;
+  }
+
+  /* During the intro flash-reel, titles invert dynamically against the flashing covers */
+  .work-showcase[data-phase='intro'] .work-list-col {
+    mix-blend-mode: difference;
+  }
+
+  .work-showcase[data-phase='intro'] .work-row-title {
+    color: #eeeeee;
+  }
+
+  /* Ready state: crisp #111111 typography on pure white */
+  .work-row-title {
+    color: #111111;
+    transform-origin: left center;
+    transition:
+      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+      color 220ms ease-out;
+  }
+
+  /* Keep all titles crisp black; nudge and subtly scale the hovered/focused title */
+  .work-row[data-active='true'] .work-row-title {
+    transform: translateX(8px) scale(1.035);
+  }
+
+  /* Desktop 24-column rail grid */
   @media (min-width: 768px) {
-    .work-editorial-grid {
+    .work-stage-grid {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(24, minmax(0, 1fr));
       column-gap: 16px;
-      row-gap: 48px;
-      align-items: start;
+      align-items: center;
     }
 
-    .work-editorial-card[data-solo='true'] {
-      grid-column: 1 / -1;
-      width: calc(50% - 8px);
-      justify-self: center;
+    .work-list-col {
+      grid-column: 1 / span 14;
+    }
+
+    .work-preview-col {
+      grid-column: 15 / span 10;
+      height: 100%;
     }
   }
 
   @media (min-width: 1024px) {
-    .work-editorial-grid {
-      grid-template-columns: repeat(24, minmax(0, 1fr));
+    .work-stage-grid {
       column-gap: var(--home-grid-gap);
-      row-gap: clamp(56px, 6vw, 104px);
-      align-items: start;
     }
 
-    .work-editorial-card,
-    .work-editorial-card[data-solo='true'] {
-      grid-column: var(--col-start) / span var(--col-span);
-      grid-row: var(--grid-row);
-      width: 100%;
-      justify-self: stretch;
-      margin-top: var(--offset-y);
+    .work-list-col {
+      grid-column: 1 / span 14;
+    }
+
+    .work-preview-col {
+      grid-column: 16 / span 9;
+    }
+  }
+
+  /* Hover preview transitions */
+  .hover-card {
+    transition:
+      opacity 240ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    transform: translateY(calc(-50% + 8px)) scale(0.985);
+    will-change: opacity, transform;
+  }
+
+  .hover-card[data-active='true'] {
+    opacity: 1;
+    transform: translateY(-50%) scale(1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .intro-stage,
+    .work-row-title,
+    .hover-card {
+      transition: none !important;
     }
   }
 </style>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-work-showcase]');
+  if (root) {
+    const introFrames = Array.from(root.querySelectorAll<HTMLElement>('[data-intro-frame]'));
+    const listEl = root.querySelector<HTMLElement>('[data-project-list]');
+    const rows = Array.from(root.querySelectorAll<HTMLAnchorElement>('[data-project-row]'));
+    const hoverCards = Array.from(root.querySelectorAll<HTMLElement>('[data-hover-card]'));
+
+    // -----------------------------------------------------------------------
+    // 1. Hover / Focus Preview Interaction
+    // -----------------------------------------------------------------------
+    let activeIndex: number | null = null;
+
+    const setActiveProject = (nextIndex: number | null) => {
+      if (nextIndex === activeIndex) return;
+      activeIndex = nextIndex;
+
+      rows.forEach((row, idx) => {
+        row.dataset.active = idx === nextIndex ? 'true' : 'false';
+      });
+
+      hoverCards.forEach((card, idx) => {
+        const isActive = idx === nextIndex;
+        card.dataset.active = isActive ? 'true' : 'false';
+        const video = card.querySelector<HTMLVideoElement>('[data-hover-video]');
+        if (video) {
+          if (isActive) {
+            video.play().catch(() => {});
+          } else {
+            video.pause();
+          }
+        }
+      });
+    };
+
+    const desktopQuery = window.matchMedia('(min-width: 768px)');
+    const supportsHover = window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+    if (supportsHover) {
+      rows.forEach((row, index) => {
+        row.addEventListener('mouseenter', () => {
+          if (!desktopQuery.matches || root.dataset.phase === 'intro') return;
+          setActiveProject(index);
+        });
+        row.addEventListener('focus', () => {
+          if (!desktopQuery.matches || root.dataset.phase === 'intro') return;
+          setActiveProject(index);
+        });
+      });
+
+      if (listEl) {
+        listEl.addEventListener('mouseleave', () => {
+          setActiveProject(null);
+        });
+        listEl.addEventListener('focusout', (e) => {
+          const related = e.relatedTarget as Node | null;
+          if (!related || !listEl.contains(related)) {
+            setActiveProject(null);
+          }
+        });
+      }
+
+      window.addEventListener('resize', () => {
+        if (!desktopQuery.matches) {
+          setActiveProject(null);
+        }
+      });
+    }
+
+    // -----------------------------------------------------------------------
+    // 2. Intro Flash-Reel Sequence (runs while covers preload, then clears)
+    // -----------------------------------------------------------------------
+    const waitForCoverImage = (frame: HTMLElement): Promise<void> => {
+      const img = frame.querySelector<HTMLImageElement>('img');
+      if (!img || img.complete) return Promise.resolve();
+      return new Promise((resolve) => {
+        const done = () => resolve();
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+      });
+    };
+
+    const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+    const runIntro = async () => {
+      if (root.dataset.phase !== 'intro' || introFrames.length === 0) {
+        root.dataset.phase = 'ready';
+        return;
+      }
+
+      const STEP_MS = 210;
+      const MAX_EXTRA_WAIT_MS = 900;
+
+      const allLoaded = Promise.all(introFrames.map(waitForCoverImage));
+
+      for (let i = 0; i < introFrames.length; i++) {
+        introFrames.forEach((f, idx) => {
+          f.dataset.active = idx === i ? 'true' : 'false';
+        });
+        await sleep(STEP_MS);
+      }
+
+      await Promise.race([allLoaded, sleep(MAX_EXTRA_WAIT_MS)]);
+
+      root.dataset.phase = 'ready';
+      sessionStorage.setItem('ei_home_intro_seen', '1');
+    };
+
+    runIntro();
+  }
+</script>

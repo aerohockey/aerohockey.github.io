@@ -18,6 +18,7 @@ interface Props {
   lang: Lang;
   activeNav?: 'work' | 'info';
   desktopLockViewport?: boolean;
+  lockViewport?: boolean;
   autoHideHeader?: boolean;
   ogImage?: ResolvedImage | ImageMetadata;
 }
@@ -28,6 +29,7 @@ const {
   lang,
   activeNav,
   desktopLockViewport = false,
+  lockViewport = false,
   autoHideHeader = false,
   ogImage,
 } = Astro.props;
@@ -61,7 +63,7 @@ if (resolvedOg.kind === 'sanity') {
 ---
 
 <!doctype html>
-<html lang={lang} class={desktopLockViewport ? 'md:h-full' : ''}>
+<html lang={lang} class={lockViewport ? 'h-full' : desktopLockViewport ? 'md:h-full' : ''}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -89,7 +91,9 @@ if (resolvedOg.kind === 'sanity') {
   <body
     class:list={[
       'bg-white text-[#111111] font-sans antialiased overflow-x-clip min-h-svh flex flex-col',
-      desktopLockViewport && 'md:h-full md:min-h-0 md:overflow-hidden',
+      lockViewport
+        ? 'h-svh min-h-0 overflow-hidden'
+        : desktopLockViewport && 'md:h-full md:min-h-0 md:overflow-hidden',
     ]}
   >
     <Header
@@ -98,6 +102,11 @@ if (resolvedOg.kind === 'sanity') {
       autoHide={autoHideHeader}
     />
     <slot />
-    <Footer lang={lang} compactDesktop={desktopLockViewport} />
+    <Footer
+      lang={lang}
+      compactDesktop={desktopLockViewport || lockViewport}
+      compactMobile={lockViewport}
+      hideBackToTop={lockViewport}
+    />
   </body>
 </html>

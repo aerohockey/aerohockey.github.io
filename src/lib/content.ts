@@ -769,6 +769,45 @@ function normalizeHomeGrid(raw: any): HomeGridConfig | undefined {
   return Object.keys(config).length > 0 ? config : undefined;
 }
 
+const SHORT_TITLE_UPGRADES: Record<
+  string,
+  { matchEn: string[]; matchRu: string[]; next: LocalizedString }
+> = {
+  'casper-x-roman-kiselyov': {
+    matchEn: ['Roman Kiselyov × Casper', 'Casper × Roman Kiselyov'],
+    matchRu: ['Роман Киселёв × Casper', 'Casper × Роман Киселёв'],
+    next: { en: 'Casper', ru: 'Casper' },
+  },
+  'frantsuza-bistrot': {
+    matchEn: [
+      'Ivan Frolukhin × Frantsuza Bistrot',
+      'Frantsuza Bistrot × Ivan Frolukhin',
+    ],
+    matchRu: [
+      'Иван Фролухин × Frantsuza Bistrot',
+      'Frantsuza Bistrot × Иван Фролухин',
+    ],
+    next: { en: 'Frantsuza Bistrot', ru: 'Frantsuza Bistrot' },
+  },
+  'sasha-braulov': {
+    matchEn: ['Artist Sasha Braulov'],
+    matchRu: ['Художник Саша Браулов'],
+    next: { en: 'Sasha Braulov', ru: 'Саша Браулов' },
+  },
+};
+
+function applyShortTitleUpgrade(
+  slug: string,
+  title: LocalizedString
+): LocalizedString {
+  const rule = SHORT_TITLE_UPGRADES[slug];
+  if (!rule) return title;
+  return {
+    en: rule.matchEn.includes(title.en) ? rule.next.en : title.en,
+    ru: rule.matchRu.includes(title.ru) ? rule.next.ru : title.ru,
+  };
+}
+
 function normalizeProject(raw: any): CmsProject | null {
   const slug = typeof raw?.slug === 'string' ? raw.slug.trim() : '';
   const cover = resolveSanityImage(raw?.cover);
@@ -778,10 +817,11 @@ function normalizeProject(raw: any): CmsProject | null {
   const format: ProjectFormat =
     raw.format === 'landing' ? 'landing' : 'gallery';
 
-  const title = normalizeLocalized(
+  const rawTitle = normalizeLocalized(
     raw.title,
     fallbackMatch?.title ?? { en: slug, ru: slug }
   );
+  const title = applyShortTitleUpgrade(slug, rawTitle);
   const subtitle = normalizeLocalized(
     raw.subtitle,
     fallbackMatch?.subtitle ?? { en: '', ru: '' }
