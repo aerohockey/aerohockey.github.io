@@ -105,8 +105,8 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
             const areaScale = Math.sqrt(ratio).toFixed(4);
             const cardWidth = `min(100%, calc(var(--preview-base-h, 45svh) * ${areaScale}))`;
             const captionLine =
-              [project.role[lang], project.year].filter(Boolean).join(' · ') ||
-              project.subtitle[lang] ||
+              project.role[lang]?.trim() ||
+              project.subtitle[lang]?.trim() ||
               '';
             return (
               <div
