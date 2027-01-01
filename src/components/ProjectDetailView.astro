@@ -141,13 +141,25 @@ if (project.landingLeadParagraphs && project.landingLeadParagraphs.length > 0) {
 }
 
 let firstMediaSeen = false;
+
+const standardRatios = flowBlocks
+  .filter((b): b is Extract<UnifiedBlock, { kind: 'media' }> =>
+    b.kind === 'media' && b.width !== 'phone' && b.spacingPreset !== 'phoneTrim'
+  )
+  .map((b) => getMediaRatio(b.media));
+
+const minMediaRatio =
+  standardRatios.length > 0 ? Math.min(...standardRatios) : 1;
 ---
 
 <main
   data-project-canvas
   class="flex-1 bg-white text-[#111111] pt-[92px] md:pt-[var(--page-top-desktop)] pb-14 md:pb-24"
 >
-  <div class="w-full max-w-[760px] xl:max-w-[840px] 2xl:max-w-[960px] mx-auto px-4 flex flex-col gap-10 md:gap-14">
+  <div
+    style={`--min-media-ratio: ${minMediaRatio};`}
+    class="case-col w-full mx-auto px-4 flex flex-col gap-10 md:gap-14"
+  >
     <!-- Top editorial intro: Accent title, metadata & story lead -->
     <section class="w-full">
       <h1 class="text-[clamp(2rem,8.5vw,2.65rem)] md:text-[clamp(2.25rem,3vw,3.5rem)] leading-[1.04] tracking-[-0.035em] font-medium text-[#111111] text-balance">
@@ -245,7 +257,7 @@ let firstMediaSeen = false;
           return (
             <div
               data-reveal={isFirstMedia ? undefined : 'media'}
-              class="w-full max-w-[440px] 2xl:max-w-[480px] mx-auto overflow-hidden"
+              class="w-full max-w-[min(100%,440px,calc(78svh*0.8))] 2xl:max-w-[min(100%,480px,calc(78svh*0.8))] mx-auto overflow-hidden"
             >
               {block.media.type === 'video' ? (
                 <video
@@ -318,6 +330,28 @@ let firstMediaSeen = false;
 </main>
 
 <style>
+  .case-col {
+    max-width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .case-col {
+      max-width: min(100%, 760px, calc(78svh * var(--min-media-ratio, 1) + 32px));
+    }
+  }
+
+  @media (min-width: 1280px) {
+    .case-col {
+      max-width: min(100%, 840px, calc(78svh * var(--min-media-ratio, 1) + 32px));
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .case-col {
+      max-width: min(100%, 960px, calc(78svh * var(--min-media-ratio, 1) + 32px));
+    }
+  }
+
   [data-project-canvas][data-reveal-ready='true'] [data-reveal='text'] {
     opacity: 0;
     transform: translateY(16px);
