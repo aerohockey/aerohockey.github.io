@@ -57,6 +57,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
       const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
       if (reduced || (seen && !isReload)) {
         root.dataset.phase = 'ready';
+        root.dataset.introSettled = 'true';
       } else {
         root.dataset.phase = 'intro';
       }
@@ -171,6 +172,10 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
   .work-showcase[data-phase='idle'] .intro-stage {
     opacity: 0;
     visibility: hidden;
+  }
+
+  .work-showcase[data-intro-settled='true'] .intro-stage {
+    display: none;
   }
 
   .intro-frame[data-active='true'] {
@@ -340,9 +345,19 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
 
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
+    const refreshSafariThemeColor = () => {
+      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
+      if (!meta) return;
+      meta.setAttribute('content', '#fefefe');
+      window.requestAnimationFrame(() => {
+        meta.setAttribute('content', '#ffffff');
+      });
+    };
+
     const runIntro = async () => {
       if (root.dataset.phase !== 'intro' || introFrames.length === 0) {
         root.dataset.phase = 'ready';
+        root.dataset.introSettled = 'true';
         return;
       }
 
@@ -362,6 +377,11 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
 
       root.dataset.phase = 'ready';
       sessionStorage.setItem('ei_home_intro_seen', '1');
+
+      // Once fade-out completes, remove fixed intro layer from layout and prompt iOS Safari to re-sample white
+      await sleep(440);
+      root.dataset.introSettled = 'true';
+      refreshSafariThemeColor();
     };
 
     runIntro();
