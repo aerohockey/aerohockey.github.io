@@ -153,8 +153,8 @@ const contactLabels = {
     >
       {hasVideo && aboutVideo ? (
         <div
-          style={`aspect-ratio: ${aboutVideo.aspectRatio};`}
-          class="w-full max-w-[540px] 2xl:max-w-[680px] overflow-hidden bg-[#141414]"
+          style={`aspect-ratio: ${aboutVideo.aspectRatio}; --about-video-ratio: ${aboutVideo.aspectRatio};`}
+          class="about-video-frame w-full overflow-hidden bg-[#141414]"
         >
           <video
             src={aboutVideo.src}
@@ -214,6 +214,36 @@ const contactLabels = {
 
     .info-portrait-col {
       grid-column: 9 / -1;
+    }
+  }
+
+  .about-video-frame {
+    max-width: 100%;
+  }
+
+  @media (min-width: 768px) {
+    .about-video-frame {
+      max-width: min(100%, 920px, calc(72vh * var(--about-video-ratio, 1.7778)));
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .about-video-frame {
+      max-width: min(100%, 1160px, calc(72vh * var(--about-video-ratio, 1.7778)));
+    }
+  }
+
+  @supports (height: 1svh) {
+    @media (min-width: 768px) {
+      .about-video-frame {
+        max-width: min(100%, 920px, calc(72svh * var(--about-video-ratio, 1.7778)));
+      }
+    }
+
+    @media (min-width: 1536px) {
+      .about-video-frame {
+        max-width: min(100%, 1160px, calc(72svh * var(--about-video-ratio, 1.7778)));
+      }
     }
   }
 </style>
