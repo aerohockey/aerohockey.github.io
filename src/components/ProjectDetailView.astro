@@ -119,22 +119,7 @@ if (project.landingBlocks && project.landingBlocks.length > 0) {
   }
 }
 
-const metaParts = [project.role[lang]].filter(Boolean);
-if (project.client && !project.title[lang].includes(project.client[lang])) {
-  metaParts.push(project.client[lang]);
-}
-
-const leadHeadline = project.landingHeadline?.[lang]?.trim();
-const summaryLineParts = [
-  leadHeadline && leadHeadline !== project.title[lang] ? leadHeadline : '',
-  metaParts.join(' · '),
-  project.status?.[lang]?.trim() ?? '',
-].filter(Boolean);
-
 const introParagraphs: string[] = [];
-if (summaryLineParts.length > 0) {
-  introParagraphs.push(summaryLineParts.join(' · '));
-}
 if (project.landingLeadParagraphs && project.landingLeadParagraphs.length > 0) {
   for (const p of project.landingLeadParagraphs) {
     const val = p[lang]?.trim();
