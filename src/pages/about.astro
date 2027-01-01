@@ -2,8 +2,12 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import InfoView from '../components/InfoView.astro';
 import { getSiteSettings } from '../lib/content';
+import { getPosterUrl } from '../lib/sanity';
 
 const settings = await getSiteSettings();
+const posterPreload = settings.aboutVideo?.poster
+  ? getPosterUrl(settings.aboutVideo.poster)
+  : undefined;
 ---
 
 <BaseLayout
@@ -15,6 +19,7 @@ const settings = await getSiteSettings();
   fixedFooter={true}
   mobileDarkBackdrop={Boolean(settings.aboutVideo)}
   showFooterInstagram={false}
+  preloadImageUrl={posterPreload}
 >
   <InfoView lang="en" />
 </BaseLayout>

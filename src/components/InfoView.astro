@@ -29,39 +29,15 @@ const contactLabels = {
 }[lang];
 ---
 
-{hasVideo && aboutVideo && (
-  <>
-    <div
-      aria-hidden="true"
-      class="md:hidden fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#111111]"
-    >
-      <video
-        src={aboutVideo.src}
-        poster={aboutVideo.poster ? getPosterUrl(aboutVideo.poster) : undefined}
-        autoplay
-        muted
-        loop
-        playsinline
-        preload="auto"
-        class="w-full h-full object-cover grayscale contrast-[1.06] brightness-[0.58] block select-none"
-      />
-    </div>
-    <div
-      aria-hidden="true"
-      class="md:hidden fixed inset-0 z-[1] pointer-events-none bg-gradient-to-b from-black/50 via-black/40 to-black/60"
-    />
-  </>
-)}
-
 <main
   class:list={[
-    'relative z-10 flex-1 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] pb-20 md:pb-24 text-[16px] 2xl:text-[18px] leading-[1.55] font-normal',
+    'relative flex-1 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] pb-20 md:pb-24 text-[16px] 2xl:text-[18px] leading-[1.55] font-normal',
     hasVideo ? 'text-[#eeeeee] md:text-[#111111]' : 'text-[#111111]',
   ]}
 >
   <div data-about-grid class="info-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-8">
     <!-- Left column: positioning, bio, focus, clients, contacts -->
-    <section data-about-bio class="info-bio-col w-full md:pr-6 xl:pr-12 space-y-6">
+    <section data-about-bio class="info-bio-col relative z-10 w-full md:pr-6 xl:pr-12 space-y-6">
       <div class="space-y-3">
         <h1 class="font-medium">{settings.aboutHeadline[lang]}</h1>
         <p>{settings.aboutBio[lang]}</p>
@@ -144,18 +120,19 @@ const contactLabels = {
       </div>
     </section>
 
-    <!-- Right column: B&W video (or portrait fallback) locked to Header Rail 2 -->
+    <!-- Right column: B&W video (or portrait fallback) locked to Header Rail 2; fullscreen backdrop on mobile -->
     <figure
       class:list={[
-        'info-portrait-col min-w-0 flex-col items-start',
-        hasVideo ? 'hidden md:flex' : 'flex',
+        'info-portrait-col min-w-0 flex flex-col items-start',
+        hasVideo &&
+          'fixed inset-0 z-0 pointer-events-none bg-[#111111] md:static md:z-auto md:pointer-events-auto md:bg-transparent',
       ]}
     >
       {hasVideo && aboutVideo ? (
         <div
           data-about-video-frame
-          style={`aspect-ratio: ${aboutVideo.aspectRatio}; --about-video-ratio: ${aboutVideo.aspectRatio};`}
-          class="about-video-frame w-full overflow-hidden bg-[#141414]"
+          style={`--about-video-ratio: ${aboutVideo.aspectRatio};`}
+          class="about-video-frame relative w-full h-full md:h-auto overflow-hidden bg-[#111111] md:bg-[#f5f5f3]"
         >
           <video
             src={aboutVideo.src}
@@ -166,7 +143,11 @@ const contactLabels = {
             loop
             playsinline
             preload="auto"
-            class="w-full h-full object-cover grayscale block select-none"
+            class="w-full h-full object-cover grayscale contrast-[1.06] brightness-[0.58] md:contrast-100 md:brightness-100 block select-none"
+          />
+          <div
+            aria-hidden="true"
+            class="md:hidden absolute inset-0 pointer-events-none bg-gradient-to-b from-black/50 via-black/40 to-black/60"
           />
         </div>
       ) : (
@@ -263,6 +244,7 @@ const contactLabels = {
 
   @media (min-width: 768px) {
     .about-video-frame {
+      aspect-ratio: var(--about-video-ratio, 1.7778);
       max-width: min(100%, var(--about-video-max-w, 720px));
     }
   }

@@ -23,6 +23,7 @@ interface Props {
   mobileDarkBackdrop?: boolean;
   autoHideHeader?: boolean;
   showFooterInstagram?: boolean;
+  preloadImageUrl?: string;
   ogImage?: ResolvedImage | ImageMetadata;
 }
 
@@ -37,6 +38,7 @@ const {
   mobileDarkBackdrop = false,
   autoHideHeader = false,
   showFooterInstagram = true,
+  preloadImageUrl,
   ogImage,
 } = Astro.props;
 
@@ -88,6 +90,7 @@ if (resolvedOg.kind === 'sanity') {
       <meta name="theme-color" content="#ffffff" />
     )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    {preloadImageUrl && <link rel="preload" as="image" href={preloadImageUrl} />}
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalUrl} />
     <link rel="alternate" hreflang="en" href={enUrl} />
