@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import LandingProjectView from './LandingProjectView.astro';
 import ProjectDetailView from './ProjectDetailView.astro';
 import type { CmsProject } from '../lib/content';
 import { getSiteSettings } from '../lib/content';
@@ -12,6 +13,7 @@ interface Props {
 
 const { project, lang } = Astro.props;
 const settings = await getSiteSettings();
+const isLanding = project.format === 'landing';
 ---
 
 <BaseLayout
@@ -22,5 +24,9 @@ const settings = await getSiteSettings();
   fixedFooter={true}
   ogImage={project.cover}
 >
-  <ProjectDetailView project={project} lang={lang} />
+  {isLanding ? (
+    <LandingProjectView project={project} lang={lang} />
+  ) : (
+    <ProjectDetailView project={project} lang={lang} />
+  )}
 </BaseLayout>

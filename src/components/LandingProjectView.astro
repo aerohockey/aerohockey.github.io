@@ -42,7 +42,7 @@ function getMediaRatio(asset: CmsMediaAsset): number {
 
 <main
   data-guest-canvas
-  class="relative flex-1 bg-white text-[#111111] text-[15px] md:text-[13px] leading-[1.5] font-normal [&_p]:text-pretty"
+  class="relative flex-1 bg-white text-[#111111] text-[16px] 2xl:text-[18px] leading-[1.55] font-normal [&_p]:text-pretty pb-20 md:pb-24"
 >
   <section class="relative z-10 px-4 pt-[96px] md:pt-[var(--page-top-desktop)]">
     <div class={`${COL} flex flex-col gap-11 md:gap-15`}>
@@ -190,18 +190,18 @@ function getMediaRatio(asset: CmsMediaAsset): number {
       })}
 
       {nextProject && nextHref && (
-        <footer
+        <div
           data-reveal="text"
-          class="flex justify-end"
+          class="flex justify-end text-[14px] md:text-[15px] leading-[1.35] font-medium"
         >
           <a
             href={nextHref}
             class="inline-flex flex-col items-end text-right min-h-[44px] md:min-h-0 hover:opacity-55 transition-opacity focus:outline-none w-fit"
           >
-            <span class="leading-[1.35]">{t.nextProject}</span>
-            <span class="mt-0.5 leading-[1.35]">{nextProject.title[lang]}</span>
+            <span>{t.nextProject}</span>
+            <span class="mt-0.5 text-[20px] md:text-[24px] tracking-[-0.025em] leading-[1.2]">{nextProject.title[lang]}</span>
           </a>
-        </footer>
+        </div>
       )}
     </div>
   </section>
