@@ -51,7 +51,11 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
     (() => {
       const root = document.querySelector('[data-work-showcase]');
       if (!root) return;
-      if (document.documentElement.dataset.homeIntro !== 'active') {
+      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const navEntry = performance.getEntriesByType('navigation')[0];
+      const isReload = navEntry && navEntry.type === 'reload';
+      const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
+      if (reduced || (seen && !isReload)) {
         root.dataset.phase = 'ready';
         root.dataset.introSettled = 'true';
       } else {
@@ -176,6 +180,15 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
 
   .intro-frame[data-active='true'] {
     opacity: 1;
+  }
+
+  /* During the intro flash-reel, titles invert dynamically against the flashing covers */
+  .work-showcase[data-phase='intro'] .work-list-col {
+    mix-blend-mode: difference;
+  }
+
+  .work-showcase[data-phase='intro'] .work-row-title {
+    color: #eeeeee;
   }
 
   /* Ready state: crisp #111111 typography on pure white */
@@ -343,7 +356,6 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
 
     const runIntro = async () => {
       if (root.dataset.phase !== 'intro' || introFrames.length === 0) {
-        document.documentElement.dataset.homeIntro = 'done';
         root.dataset.phase = 'ready';
         root.dataset.introSettled = 'true';
         return;
@@ -353,7 +365,6 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
       const MAX_EXTRA_WAIT_MS = 900;
 
       const allLoaded = Promise.all(introFrames.map(waitForCoverImage));
-      await Promise.race([waitForCoverImage(introFrames[0]), sleep(500)]);
 
       for (let i = 0; i < introFrames.length; i++) {
         introFrames.forEach((f, idx) => {
@@ -364,17 +375,12 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
 
       await Promise.race([allLoaded, sleep(MAX_EXTRA_WAIT_MS)]);
 
-      document.documentElement.dataset.homeIntroReveal = 'true';
-      document.documentElement.dataset.homeIntro = 'done';
       root.dataset.phase = 'ready';
-      try {
-        sessionStorage.setItem('ei_home_intro_seen', '1');
-      } catch {}
+      sessionStorage.setItem('ei_home_intro_seen', '1');
 
-      // Once fade-out + typography reveal complete, remove fixed intro layer and prompt iOS Safari to re-sample white
-      await sleep(500);
+      // Once fade-out completes, remove fixed intro layer from layout and prompt iOS Safari to re-sample white
+      await sleep(440);
       root.dataset.introSettled = 'true';
-      delete document.documentElement.dataset.homeIntroReveal;
       refreshSafariThemeColor();
     };
 

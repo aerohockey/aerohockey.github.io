@@ -21,7 +21,8 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
 
 <footer
   class:list={[
-    'w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium text-[#111111]',
+    'relative z-30 w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium',
+    compactMobile ? 'mix-blend-difference text-[#eeeeee]' : 'text-[#111111]',
     compactMobile
       ? 'pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
       : compactDesktop
@@ -54,7 +55,7 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
     )}
 
     <div class="site-footer-lang">
-      <LangSwitch lang={lang} />
+      <LangSwitch lang={lang} blendMode={compactMobile} />
     </div>
   </div>
 </footer>

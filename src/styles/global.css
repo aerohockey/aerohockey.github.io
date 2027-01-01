@@ -71,28 +71,3 @@
 [data-horizontal-track][data-dragging='true'] * {
   cursor: grabbing !important;
 }
-
-/* Home intro preloader: keep all page chrome hidden until covers finish flashing */
-html[data-home-intro='active'] header,
-html[data-home-intro='active'] footer,
-html[data-home-intro='active'] [data-project-list] {
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-}
-
-html[data-home-intro-reveal='true'] header,
-html[data-home-intro-reveal='true'] footer,
-html[data-home-intro-reveal='true'] [data-project-list] {
-  transition:
-    opacity 360ms cubic-bezier(0.22, 1, 0.36, 1) 120ms,
-    visibility 0s linear 0s;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html[data-home-intro-reveal='true'] header,
-  html[data-home-intro-reveal='true'] footer,
-  html[data-home-intro-reveal='true'] [data-project-list] {
-    transition: none !important;
-  }
-}

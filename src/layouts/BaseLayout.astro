@@ -19,7 +19,6 @@ interface Props {
   activeNav?: 'work' | 'info';
   desktopLockViewport?: boolean;
   lockViewport?: boolean;
-  homeIntro?: boolean;
   autoHideHeader?: boolean;
   ogImage?: ResolvedImage | ImageMetadata;
 }
@@ -31,7 +30,6 @@ const {
   activeNav,
   desktopLockViewport = false,
   lockViewport = false,
-  homeIntro = false,
   autoHideHeader = false,
   ogImage,
 } = Astro.props;
@@ -77,22 +75,6 @@ if (resolvedOg.kind === 'sanity') {
     <link rel="alternate" hreflang="ru" href={ruUrl} />
     <title>{title}</title>
     {description && <meta name="description" content={description} />}
-    {homeIntro && (
-      <script is:inline>
-        (() => {
-          try {
-            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            const navEntry = performance.getEntriesByType('navigation')[0];
-            const isReload = navEntry && navEntry.type === 'reload';
-            const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
-            document.documentElement.dataset.homeIntro =
-              reduced || (seen && !isReload) ? 'done' : 'active';
-          } catch {
-            document.documentElement.dataset.homeIntro = 'done';
-          }
-        })();
-      </script>
-    )}
 
     <!-- OpenGraph & Social Preview -->
     <meta property="og:type" content="website" />
