@@ -257,7 +257,7 @@ const minMediaRatio =
           return (
             <div
               data-reveal={isFirstMedia ? undefined : 'media'}
-              class="w-full max-w-[min(100%,440px,calc(78svh*0.8))] 2xl:max-w-[min(100%,480px,calc(78svh*0.8))] mx-auto overflow-hidden"
+              class="w-full max-w-[min(100%,460px,calc(90svh*0.8))] 2xl:max-w-[min(100%,520px,calc(90svh*0.8))] mx-auto overflow-hidden"
             >
               {block.media.type === 'video' ? (
                 <video
@@ -336,19 +336,19 @@ const minMediaRatio =
 
   @media (min-width: 768px) {
     .case-col {
-      max-width: min(100%, 760px, calc(78svh * var(--min-media-ratio, 1) + 32px));
+      max-width: min(100%, 820px, calc(90svh * var(--min-media-ratio, 1) + 32px));
     }
   }
 
   @media (min-width: 1280px) {
     .case-col {
-      max-width: min(100%, 840px, calc(78svh * var(--min-media-ratio, 1) + 32px));
+      max-width: min(100%, 920px, calc(90svh * var(--min-media-ratio, 1) + 32px));
     }
   }
 
   @media (min-width: 1536px) {
     .case-col {
-      max-width: min(100%, 960px, calc(78svh * var(--min-media-ratio, 1) + 32px));
+      max-width: min(100%, 1080px, calc(90svh * var(--min-media-ratio, 1) + 32px));
     }
   }
 
