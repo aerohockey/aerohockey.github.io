@@ -1,7 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import LandingProjectView from './LandingProjectView.astro';
-import GalleryProjectView from './GalleryProjectView.astro';
+import ProjectDetailView from './ProjectDetailView.astro';
 import type { CmsProject } from '../lib/content';
 import { getSiteSettings } from '../lib/content';
 import type { Lang } from '../i18n/ui';
@@ -13,7 +12,6 @@ interface Props {
 
 const { project, lang } = Astro.props;
 const settings = await getSiteSettings();
-const isGallery = project.format === 'gallery';
 ---
 
 <BaseLayout
@@ -21,12 +19,7 @@ const isGallery = project.format === 'gallery';
   description={project.intro?.[lang] ?? project.subtitle[lang]}
   lang={lang}
   activeNav="work"
-  desktopLockViewport={isGallery}
   ogImage={project.cover}
 >
-  {isGallery ? (
-    <GalleryProjectView project={project} lang={lang} />
-  ) : (
-    <LandingProjectView project={project} lang={lang} />
-  )}
+  <ProjectDetailView project={project} lang={lang} />
 </BaseLayout>

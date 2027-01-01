@@ -1,0 +1,435 @@
+---
+import MediaFrame from './MediaFrame.astro';
+import ResponsiveImage from './ResponsiveImage.astro';
+import { COVER_ASPECT_RATIOS } from '../data/projects';
+import {
+  getNextProject,
+  type CmsLandingSpacingPreset,
+  type CmsLandingTextItem,
+  type CmsLandingWidth,
+  type CmsMediaAsset,
+  type CmsProject,
+} from '../lib/content';
+import {
+  UI,
+  getProjectPath,
+  type Lang,
+} from '../i18n/ui';
+import { getPosterUrl } from '../lib/sanity';
+
+interface Props {
+  project: CmsProject;
+  lang: Lang;
+}
+
+type UnifiedBlock =
+  | {
+      kind: 'text';
+      items: CmsLandingTextItem[];
+    }
+  | {
+      kind: 'media';
+      media: CmsMediaAsset;
+      width: CmsLandingWidth;
+      spacingPreset: CmsLandingSpacingPreset;
+    };
+
+const { project, lang } = Astro.props;
+const t = UI[lang];
+const nextProject = await getNextProject(project.slug);
+const nextHref = nextProject ? getProjectPath(lang, nextProject.slug) : undefined;
+
+function getMediaRatio(asset: CmsMediaAsset): number {
+  if (asset.type === 'video') return asset.aspectRatio;
+  if (asset.image.kind === 'local') {
+    return Number((asset.image.asset.width / asset.image.asset.height).toFixed(4));
+  }
+  return asset.image.aspectRatio;
+}
+
+function localizeHref(href: string): string {
+  if (!href.startsWith('/') || lang !== 'ru') return href;
+  return href.startsWith('/ru/') ? href : `/ru${href}`;
+}
+
+// Flatten both legacy gallery items (expanding diptychs into single frames)
+// and structured landing blocks into one unified vertical stream.
+const flowBlocks: UnifiedBlock[] = [];
+
+if (project.landingBlocks && project.landingBlocks.length > 0) {
+  for (const block of project.landingBlocks) {
+    if (block.kind === 'text') {
+      flowBlocks.push({ kind: 'text', items: block.items });
+    } else if (block.kind === 'diptych') {
+      for (const item of block.items) {
+        flowBlocks.push({
+          kind: 'media',
+          media: item,
+          width: 'column',
+          spacingPreset: 'default',
+        });
+      }
+    } else {
+      flowBlocks.push({
+        kind: 'media',
+        media: block.media,
+        width: block.width,
+        spacingPreset: block.spacingPreset,
+      });
+    }
+  }
+} else {
+  const fallbackCoverMedia: CmsMediaAsset = project.coverVideo
+    ? {
+        type: 'video',
+        src: project.coverVideo.src,
+        poster: project.coverVideo.poster ?? project.cover,
+        aspectRatio: COVER_ASPECT_RATIOS[project.coverAspect],
+        alt: project.coverAlt,
+      }
+    : {
+        type: 'image',
+        image: project.cover,
+        alt: project.coverAlt,
+      };
+
+  const gallerySource =
+    project.gallery && project.gallery.length > 0
+      ? project.gallery
+      : [{ kind: 'single' as const, ...fallbackCoverMedia }];
+
+  for (const item of gallerySource) {
+    if (item.kind === 'diptych') {
+      for (const sub of item.items) {
+        flowBlocks.push({
+          kind: 'media',
+          media: sub,
+          width: 'column',
+          spacingPreset: 'default',
+        });
+      }
+    } else {
+      flowBlocks.push({
+        kind: 'media',
+        media: item,
+        width: 'column',
+        spacingPreset: 'default',
+      });
+    }
+  }
+}
+
+const metaParts = [project.role[lang]].filter(Boolean);
+if (project.client && !project.title[lang].includes(project.client[lang])) {
+  metaParts.push(project.client[lang]);
+}
+
+const leadHeadline = project.landingHeadline?.[lang]?.trim();
+const showLeadHeadline = Boolean(leadHeadline && leadHeadline !== project.title[lang]);
+
+const introParagraphs: string[] = [];
+if (project.landingLeadParagraphs && project.landingLeadParagraphs.length > 0) {
+  for (const p of project.landingLeadParagraphs) {
+    const val = p[lang]?.trim();
+    if (val) introParagraphs.push(val);
+  }
+} else if (project.intro?.[lang]?.trim()) {
+  for (const p of project.intro[lang].split(/\n\s*\n/)) {
+    const val = p.trim();
+    if (val) introParagraphs.push(val);
+  }
+}
+
+let firstMediaSeen = false;
+---
+
+<main
+  data-project-canvas
+  class="flex-1 bg-white text-[#111111] pt-[88px] md:pt-[var(--page-top-desktop)] pb-12 md:pb-20"
+>
+  <div class="project-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-10 md:gap-0">
+    <!-- Left column (sticky on desktop): Accent title, metadata & story lead -->
+    <aside class="project-info-col w-full md:sticky md:top-[var(--page-top-desktop)] md:self-start md:pr-8 lg:pr-12">
+      <h1 class="text-[clamp(2rem,8.5vw,2.65rem)] md:text-[clamp(2.1rem,2.9vw,3.5rem)] leading-[1.04] tracking-[-0.035em] font-medium text-[#111111] text-balance">
+        {project.title[lang]}
+      </h1>
+
+      {showLeadHeadline && (
+        <p class="mt-3 text-[16px] md:text-[15px] leading-[1.38] font-medium text-[#111111] text-pretty">
+          {leadHeadline}
+        </p>
+      )}
+
+      {(metaParts.length > 0 || project.status) && (
+        <p class="mt-3 text-[15px] md:text-[13px] leading-[1.5] font-medium text-[#111111]">
+          {metaParts.length > 0 && <span>{metaParts.join(' · ')}</span>}
+          {project.status && (
+            <span class="block text-[#737373]">{project.status[lang]}</span>
+          )}
+        </p>
+      )}
+
+      {project.appStoreUrl && (
+        <div class="mt-4 text-[15px] md:text-[13px] leading-[1.5] font-medium">
+          <a
+            href={project.appStoreUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-block py-2 -my-2 md:py-0 md:my-0 underline underline-offset-4 hover:opacity-55 transition-opacity"
+          >
+            {t.downloadAppStore}
+          </a>
+        </div>
+      )}
+
+      {introParagraphs.length > 0 && (
+        <div class="mt-5 md:mt-6 max-w-[420px] space-y-3.5 text-[15px] md:text-[13px] leading-[1.55] font-normal text-[#111111] text-pretty">
+          {introParagraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </div>
+      )}
+    </aside>
+
+    <!-- Right column: Vertical single-frame media & narrative blocks -->
+    <section class="project-media-col w-full flex flex-col gap-6 md:gap-10 lg:gap-12">
+      {flowBlocks.map((block) => {
+        if (block.kind === 'text') {
+          const isStacked = block.items.length > 1;
+          return (
+            <div
+              data-reveal="text"
+              class:list={[
+                'max-w-[600px] 2xl:max-w-[660px] text-[15px] md:text-[13px] leading-[1.55] font-normal text-[#111111] [&_p]:text-pretty py-1 md:py-2',
+                isStacked ? 'space-y-6 md:space-y-7' : undefined,
+              ]}
+            >
+              {block.items.map((item) => (
+                <div>
+                  {item.heading && (
+                    <h2 class="text-[16px] md:text-[15px] leading-[1.35] font-medium mb-2">
+                      {item.heading[lang]}
+                    </h2>
+                  )}
+                  <div class="space-y-3.5">
+                    {item.paragraphs.map((paragraph) => (
+                      <p>{paragraph[lang]}</p>
+                    ))}
+                    {item.link && (
+                      <p>
+                        <a
+                          href={localizeHref(item.link.href)}
+                          target={item.link.href.startsWith('http') ? '_blank' : undefined}
+                          rel={item.link.href.startsWith('http') ? 'noopener noreferrer' : undefined}
+                          class="inline-block py-2 -my-2 md:py-0 md:my-0 font-medium underline underline-offset-4 hover:opacity-55 transition-opacity"
+                        >
+                          {item.link.label[lang]}
+                        </a>
+                      </p>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        }
+
+        const isFirstMedia = !firstMediaSeen;
+        firstMediaSeen = true;
+
+        const isPhoneBlock = block.width === 'phone' || block.spacingPreset === 'phoneTrim';
+        const trimClass =
+          block.spacingPreset === 'phoneTrim' ? '-mt-[7.2%] -mb-[6.67%]' : '';
+
+        if (isPhoneBlock) {
+          return (
+            <div
+              data-reveal={isFirstMedia ? undefined : 'media'}
+              class="w-full max-w-[420px] 2xl:max-w-[480px] overflow-hidden"
+            >
+              {block.media.type === 'video' ? (
+                <video
+                  src={block.media.src}
+                  poster={getPosterUrl(block.media.poster)}
+                  aria-label={block.media.alt[lang]}
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  preload="metadata"
+                  class:list={['w-full h-auto block select-none', trimClass]}
+                />
+              ) : (
+                <ResponsiveImage
+                  image={block.media.image}
+                  alt={block.media.alt[lang]}
+                  width={1080}
+                  sizes="(max-width: 767px) 100vw, 480px"
+                  class={['w-full h-auto block pointer-events-none select-none', trimClass]
+                    .filter(Boolean)
+                    .join(' ')}
+                  loading={isFirstMedia ? 'eager' : 'lazy'}
+                  draggable={false}
+                />
+              )}
+            </div>
+          );
+        }
+
+        const ratio = getMediaRatio(block.media);
+        return (
+          <figure
+            data-reveal={isFirstMedia ? undefined : 'media'}
+            class="w-full flex flex-col items-start"
+          >
+            <div
+              style={`aspect-ratio: ${ratio}; --media-ratio: ${ratio};`}
+              class="w-full md:w-[min(100%,calc(78svh*var(--media-ratio)))] overflow-hidden bg-[#f5f5f3]"
+            >
+              <MediaFrame
+                media={block.media}
+                lang={lang}
+                width={1800}
+                loading={isFirstMedia ? 'eager' : 'lazy'}
+              />
+            </div>
+          </figure>
+        );
+      })}
+
+      {nextProject && nextHref && (
+        <div
+          data-reveal="text"
+          class="pt-4 md:pt-8 flex justify-end text-[15px] md:text-[13px] leading-[1.35] font-medium"
+        >
+          <a
+            href={nextHref}
+            class="inline-flex flex-col items-end text-right min-h-[44px] md:min-h-0 hover:opacity-55 transition-opacity focus:outline-none w-fit"
+          >
+            <span>{t.nextProject}</span>
+            <span class="mt-0.5 text-[18px] md:text-[20px] tracking-[-0.02em] leading-[1.2]">
+              {nextProject.title[lang]}
+            </span>
+          </a>
+        </div>
+      )}
+    </section>
+  </div>
+</main>
+
+<style>
+  @media (min-width: 768px) {
+    .project-editorial-grid {
+      display: grid;
+      grid-template-columns: repeat(24, minmax(0, 1fr));
+      column-gap: 16px;
+      align-items: start;
+    }
+
+    .project-info-col {
+      grid-column: 1 / span 9;
+    }
+
+    .project-media-col {
+      grid-column: 10 / -1;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .project-editorial-grid {
+      column-gap: var(--home-grid-gap);
+    }
+
+    .project-info-col {
+      grid-column: 1 / span 8;
+    }
+
+    .project-media-col {
+      grid-column: 9 / -1;
+    }
+  }
+
+  @media (min-width: 1536px) {
+    .project-info-col {
+      grid-column: 1 / span 7;
+    }
+
+    .project-media-col {
+      grid-column: 9 / -1;
+    }
+  }
+
+  [data-project-canvas][data-reveal-ready='true'] [data-reveal='text'] {
+    opacity: 0;
+    transform: translateY(16px);
+    transition:
+      opacity 640ms cubic-bezier(0.22, 1, 0.36, 1),
+      transform 640ms cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: opacity, transform;
+  }
+
+  [data-project-canvas][data-reveal-ready='true'] [data-reveal='media'] {
+    opacity: 0;
+    transform: translateY(24px) scale(0.99);
+    transition:
+      opacity 760ms cubic-bezier(0.22, 1, 0.36, 1) 60ms,
+      transform 760ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+    will-change: opacity, transform;
+  }
+
+  [data-project-canvas][data-reveal-ready='true'] [data-reveal][data-revealed='true'] {
+    opacity: 1;
+    transform: none;
+    will-change: auto;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-project-canvas][data-reveal-ready='true'] [data-reveal] {
+      opacity: 1 !important;
+      transform: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+
+<script>
+  const canvas = document.querySelector<HTMLElement>('[data-project-canvas]');
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  if (canvas && !prefersReducedMotion) {
+    const revealTargets = Array.from(canvas.querySelectorAll<HTMLElement>('[data-reveal]'));
+    const initialTriggerY = window.innerHeight * 0.94;
+
+    for (const el of revealTargets) {
+      if (el.getBoundingClientRect().top <= initialTriggerY) {
+        el.dataset.revealed = 'true';
+      }
+    }
+
+    canvas.dataset.revealReady = 'true';
+
+    const pending = revealTargets.filter((el) => el.dataset.revealed !== 'true');
+    if (pending.length > 0 && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight * 0.92) {
+              const target = entry.target as HTMLElement;
+              target.dataset.revealed = 'true';
+              observer.unobserve(target);
+            }
+          }
+        },
+        { threshold: 0.08, rootMargin: '0px 0px -8% 0px' }
+      );
+
+      for (const el of pending) {
+        observer.observe(el);
+      }
+    } else {
+      for (const el of pending) {
+        el.dataset.revealed = 'true';
+      }
+    }
+  }
+</script>
