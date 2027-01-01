@@ -258,7 +258,6 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
     transform-origin: left center;
     transition:
       transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      opacity 220ms ease-out,
       color 220ms ease-out;
   }
 
@@ -270,7 +269,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
       transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
-  /* Keep all titles crisp black on desktop; on mobile tap, dim siblings and show -> on active row */
+  /* Keep all titles crisp black; nudge active title and reveal -> on mobile tap */
   .work-row[data-active='true'] .work-row-title {
     transform: translateX(6px);
   }
@@ -278,12 +277,6 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
   .work-row[data-active='true'] .work-row-arrow {
     opacity: 1;
     transform: translateX(6px);
-  }
-
-  @media (max-width: 767px) {
-    .work-list-col[data-has-active='true'] .work-row:not([data-active='true']) .work-row-title {
-      opacity: 0.24;
-    }
   }
 
   @media (min-width: 768px) {
