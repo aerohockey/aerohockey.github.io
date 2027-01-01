@@ -67,11 +67,10 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
   <!-- Mobile Two-Tap Preview Stage (sits in upper space above the titles on 1st tap) -->
   <div
     data-mobile-preview
-    class="mobile-preview-stage fixed top-[58px] inset-x-4 z-20 pointer-events-none md:hidden"
+    class="mobile-preview-stage fixed top-[56px] inset-x-4 z-20 pointer-events-none md:hidden"
   >
     {projects.map((project, index) => {
       const href = getProjectPath(lang, project.slug);
-      const ratio = COVER_ASPECT_RATIOS[project.coverAspect];
       const captionLine =
         [project.role[lang], project.year].filter(Boolean).join(' · ') ||
         project.subtitle[lang] ||
@@ -81,10 +80,10 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
           href={href}
           data-mobile-card={index}
           tabindex="-1"
-          class="mobile-preview-card absolute top-0 left-0 max-w-full flex flex-col items-start opacity-0 pointer-events-none focus:outline-none"
+          class="mobile-preview-card absolute top-0 left-0 w-full flex flex-col items-start opacity-0 pointer-events-none focus:outline-none"
         >
           <div
-            style={`aspect-ratio: ${ratio}; width: min(100%, calc(clamp(108px, calc(50svh - 238px), 220px) * ${ratio}));`}
+            style="aspect-ratio: 16 / 9; width: min(100%, calc(clamp(108px, calc(50svh - 222px), 230px) * 1.7778));"
             class="overflow-hidden bg-[#f5f5f3]"
           >
             {project.coverVideo ? (
