@@ -7,6 +7,7 @@ interface Props {
   compactDesktop?: boolean;
   compactMobile?: boolean;
   hideBackToTop?: boolean;
+  fixedFooter?: boolean;
 }
 
 const {
@@ -14,16 +15,19 @@ const {
   compactDesktop = false,
   compactMobile = false,
   hideBackToTop = false,
+  fixedFooter = false,
 } = Astro.props;
 const t = UI[lang];
 const instagramHref = 'https://www.instagram.com/evgeny.studio/';
+const useBlend = compactMobile || fixedFooter;
 ---
 
 <footer
   class:list={[
-    'relative z-30 w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium',
-    compactMobile ? 'mix-blend-difference text-[#eeeeee]' : 'text-[#111111]',
-    compactMobile
+    'w-full shrink-0 text-[16px] md:text-[15px] leading-[1.35] tracking-[-0.01em] font-medium',
+    fixedFooter ? 'fixed bottom-0 inset-x-0 z-40 bg-transparent pointer-events-none' : 'relative z-30',
+    useBlend ? 'mix-blend-difference text-[#eeeeee]' : 'text-[#111111]',
+    compactMobile || fixedFooter
       ? 'pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
       : compactDesktop
         ? 'pt-14 pb-[calc(2rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
@@ -36,7 +40,7 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
         href={instagramHref}
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
       >
         {t.instagram}
       </a>
@@ -47,7 +51,7 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
         <button
           type="button"
           data-scroll-top
-          class="inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150 cursor-pointer"
+          class="pointer-events-auto inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150 cursor-pointer"
         >
           {t.backToTop}
         </button>
@@ -55,7 +59,7 @@ const instagramHref = 'https://www.instagram.com/evgeny.studio/';
     )}
 
     <div class="site-footer-lang">
-      <LangSwitch lang={lang} blendMode={compactMobile} />
+      <LangSwitch lang={lang} blendMode={useBlend} />
     </div>
   </div>
 </footer>

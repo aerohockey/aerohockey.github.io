@@ -19,6 +19,7 @@ const settings = await getSiteSettings();
   description={project.intro?.[lang] ?? project.subtitle[lang]}
   lang={lang}
   activeNav="work"
+  fixedFooter={true}
   ogImage={project.cover}
 >
   <ProjectDetailView project={project} lang={lang} />
