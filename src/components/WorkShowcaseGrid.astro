@@ -164,8 +164,8 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
   /* Intro Flash-Reel state */
   .intro-stage {
     transition:
-      opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
-      visibility 0s linear 420ms;
+      opacity 150ms cubic-bezier(0.4, 0, 0.2, 1),
+      visibility 0s linear 150ms;
   }
 
   .work-showcase[data-phase='ready'] .intro-stage,
@@ -378,7 +378,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
       sessionStorage.setItem('ei_home_intro_seen', '1');
 
       // Once fade-out completes, remove fixed intro layer from layout and prompt iOS Safari to re-sample white
-      await sleep(440);
+      await sleep(165);
       root.dataset.introSettled = 'true';
       refreshSafariThemeColor();
     };
