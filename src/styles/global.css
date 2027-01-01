@@ -20,7 +20,7 @@
 }
 
 :root {
-  --home-max-width: 1920px;
+  --home-max-width: 100%;
   --home-grid-gap: clamp(12px, 1.1vw, 20px);
   --grid-axis-desktop: calc((100vw - 16px) / 2);
   --page-top-desktop: clamp(64px, 10vh, 152px);
@@ -48,7 +48,7 @@
 
 @media (min-width: 1024px) {
   :root {
-    --grid-axis-desktop: calc((min(100vw, var(--home-max-width)) - 32px + var(--home-grid-gap)) / 3);
+    --grid-axis-desktop: calc((100vw - 32px + var(--home-grid-gap)) / 3);
   }
 }
 

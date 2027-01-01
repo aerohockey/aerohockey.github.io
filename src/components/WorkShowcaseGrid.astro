@@ -99,7 +99,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
         data-hover-stage
         class="work-preview-col hidden md:flex items-center pointer-events-none"
       >
-        <div class="relative w-full max-w-[440px] xl:max-w-[500px] ml-auto">
+        <div class="relative w-full max-w-[440px] xl:max-w-[500px] 2xl:max-w-[640px] ml-auto">
           {projects.map((project, index) => {
             const ratio = COVER_ASPECT_RATIOS[project.coverAspect];
             const captionLine =
