@@ -8,6 +8,7 @@ interface Props {
   compactMobile?: boolean;
   fixedFooter?: boolean;
   mobileDark?: boolean;
+  showInstagram?: boolean;
 }
 
 const {
@@ -16,6 +17,7 @@ const {
   compactMobile = false,
   fixedFooter = false,
   mobileDark = false,
+  showInstagram = true,
 } = Astro.props;
 const t = UI[lang];
 const instagramHref = 'https://www.instagram.com/evgeny.studio/';
@@ -41,18 +43,20 @@ const useBlend = compactMobile || fixedFooter;
   ]}
 >
   <div class="site-footer-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-row items-center justify-between gap-3">
-    <div class="site-footer-social">
-      <a
-        href={instagramHref}
-        target="_blank"
-        rel="noopener noreferrer"
-        class="pointer-events-auto inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
-      >
-        {t.instagram}
-      </a>
-    </div>
+    {showInstagram && (
+      <div class="site-footer-social">
+        <a
+          href={instagramHref}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="pointer-events-auto inline-flex items-center min-h-[40px] md:min-h-0 py-1 -my-1 md:py-0 md:my-0 hover:opacity-55 transition-opacity duration-150"
+        >
+          {t.instagram}
+        </a>
+      </div>
+    )}
 
-    <div class="site-footer-lang">
+    <div class="site-footer-lang ml-auto md:ml-0">
       <LangSwitch lang={lang} blendMode={useBlend} mobileDark={mobileDark} />
     </div>
   </div>

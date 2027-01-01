@@ -22,6 +22,7 @@ interface Props {
   fixedFooter?: boolean;
   mobileDarkBackdrop?: boolean;
   autoHideHeader?: boolean;
+  showFooterInstagram?: boolean;
   ogImage?: ResolvedImage | ImageMetadata;
 }
 
@@ -35,6 +36,7 @@ const {
   fixedFooter = false,
   mobileDarkBackdrop = false,
   autoHideHeader = false,
+  showFooterInstagram = true,
   ogImage,
 } = Astro.props;
 
@@ -130,6 +132,7 @@ if (resolvedOg.kind === 'sanity') {
       compactMobile={lockViewport}
       fixedFooter={fixedFooter}
       mobileDark={mobileDarkBackdrop}
+      showInstagram={showFooterInstagram}
     />
   </body>
 </html>
