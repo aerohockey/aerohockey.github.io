@@ -182,12 +182,12 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
     opacity: 1;
   }
 
-  /* During the intro flash-reel, titles invert dynamically against the flashing covers */
-  .work-showcase[data-phase='intro'] .work-list-col {
+  /* Keep difference blend across both the intro reel and its 420ms fade-out so text smoothly lands on #111111 without flashing */
+  .work-showcase:not([data-intro-settled='true']) .work-list-col {
     mix-blend-mode: difference;
   }
 
-  .work-showcase[data-phase='intro'] .work-row-title {
+  .work-showcase:not([data-intro-settled='true']) .work-row-title {
     color: #eeeeee;
   }
 
@@ -195,9 +195,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
   .work-row-title {
     color: #111111;
     transform-origin: left center;
-    transition:
-      transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
-      color 220ms ease-out;
+    transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   /* Keep all titles crisp black; nudge and subtly scale the hovered/focused title */
@@ -346,6 +344,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const refreshSafariThemeColor = () => {
+      if (desktopQuery.matches) return;
       const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
       if (!meta) return;
       meta.setAttribute('content', '#fefefe');
