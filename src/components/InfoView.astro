@@ -59,9 +59,9 @@ const contactLabels = {
     hasVideo ? 'text-[#eeeeee] md:text-[#111111]' : 'text-[#111111]',
   ]}
 >
-  <div class="info-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-8">
+  <div data-about-grid class="info-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-8">
     <!-- Left column: positioning, bio, focus, clients, contacts -->
-    <section class="info-bio-col w-full md:pr-6 xl:pr-12 space-y-6">
+    <section data-about-bio class="info-bio-col w-full md:pr-6 xl:pr-12 space-y-6">
       <div class="space-y-3">
         <h1 class="font-medium">{settings.aboutHeadline[lang]}</h1>
         <p>{settings.aboutBio[lang]}</p>
@@ -153,6 +153,7 @@ const contactLabels = {
     >
       {hasVideo && aboutVideo ? (
         <div
+          data-about-video-frame
           style={`aspect-ratio: ${aboutVideo.aspectRatio}; --about-video-ratio: ${aboutVideo.aspectRatio};`}
           class="about-video-frame w-full overflow-hidden bg-[#141414]"
         >
@@ -183,6 +184,45 @@ const contactLabels = {
       )}
     </figure>
   </div>
+
+  {hasVideo && aboutVideo && (
+    <script is:inline>
+      (() => {
+        const grid = document.querySelector('[data-about-grid]');
+        if (!grid) return;
+        const bio = grid.querySelector('[data-about-bio]');
+        const frame = grid.querySelector('[data-about-video-frame]');
+        if (!bio || !frame) return;
+
+        const ratioRaw = Number.parseFloat(
+          frame.style.getPropertyValue('--about-video-ratio') || '1.7778'
+        );
+        const ratio = Number.isFinite(ratioRaw) && ratioRaw > 0 ? ratioRaw : 1.7778;
+
+        const sync = () => {
+          if (window.innerWidth < 768) {
+            frame.style.removeProperty('--about-video-max-w');
+            return;
+          }
+          const bioHeight = bio.getBoundingClientRect().height;
+          if (bioHeight > 0) {
+            frame.style.setProperty('--about-video-max-w', `${(bioHeight * ratio).toFixed(2)}px`);
+          }
+        };
+
+        sync();
+
+        if ('ResizeObserver' in window) {
+          const ro = new ResizeObserver(sync);
+          ro.observe(bio);
+        }
+        window.addEventListener('resize', sync, { passive: true });
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(sync);
+        }
+      })();
+    </script>
+  )}
 </main>
 
 <style>
@@ -223,27 +263,7 @@ const contactLabels = {
 
   @media (min-width: 768px) {
     .about-video-frame {
-      max-width: min(100%, 920px, calc(72vh * var(--about-video-ratio, 1.7778)));
-    }
-  }
-
-  @media (min-width: 1536px) {
-    .about-video-frame {
-      max-width: min(100%, 1160px, calc(72vh * var(--about-video-ratio, 1.7778)));
-    }
-  }
-
-  @supports (height: 1svh) {
-    @media (min-width: 768px) {
-      .about-video-frame {
-        max-width: min(100%, 920px, calc(72svh * var(--about-video-ratio, 1.7778)));
-      }
-    }
-
-    @media (min-width: 1536px) {
-      .about-video-frame {
-        max-width: min(100%, 1160px, calc(72svh * var(--about-video-ratio, 1.7778)));
-      }
+      max-width: min(100%, var(--about-video-max-w, 720px));
     }
   }
 </style>
