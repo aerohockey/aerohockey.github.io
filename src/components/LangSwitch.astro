@@ -4,9 +4,10 @@ import { getAlternateLangPath, type Lang } from '../i18n/ui';
 interface Props {
   lang: Lang;
   class?: string;
+  mobileDark?: boolean;
 }
 
-const { lang, class: className = '' } = Astro.props;
+const { lang, class: className = '', mobileDark = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const enHref = getAlternateLangPath(pathname, 'en');
 const ruHref = getAlternateLangPath(pathname, 'ru');
@@ -25,7 +26,13 @@ const ruHref = getAlternateLangPath(pathname, 'ru');
     aria-current={lang === 'en' ? 'true' : undefined}
     class:list={[
       'inline-flex items-center justify-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium transition-colors duration-150',
-      lang === 'en' ? 'text-[#111111]' : 'text-[#9a9a9a] hover:text-[#111111]',
+      lang === 'en'
+        ? mobileDark
+          ? 'text-white md:text-[#111111]'
+          : 'text-[#111111]'
+        : mobileDark
+          ? 'text-white/55 hover:text-white md:text-[#9a9a9a] md:hover:text-[#111111]'
+          : 'text-[#9a9a9a] hover:text-[#111111]',
     ]}
   >
     En
@@ -36,7 +43,13 @@ const ruHref = getAlternateLangPath(pathname, 'ru');
     aria-current={lang === 'ru' ? 'true' : undefined}
     class:list={[
       'inline-flex items-center justify-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium transition-colors duration-150',
-      lang === 'ru' ? 'text-[#111111]' : 'text-[#9a9a9a] hover:text-[#111111]',
+      lang === 'ru'
+        ? mobileDark
+          ? 'text-white md:text-[#111111]'
+          : 'text-[#111111]'
+        : mobileDark
+          ? 'text-white/55 hover:text-white md:text-[#9a9a9a] md:hover:text-[#111111]'
+          : 'text-[#9a9a9a] hover:text-[#111111]',
     ]}
   >
     Ru
