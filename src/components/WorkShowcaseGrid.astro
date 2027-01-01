@@ -23,7 +23,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 5
   <div
     data-intro-stage
     aria-hidden="true"
-    class="intro-stage fixed inset-0 z-0 pointer-events-none overflow-hidden"
+    class="intro-stage fixed top-[6px] bottom-[6px] inset-x-0 md:inset-0 z-0 pointer-events-none overflow-hidden"
   >
     {projects.map((project, index) => {
       const introImage = project.coverVideo?.poster ?? project.cover;
