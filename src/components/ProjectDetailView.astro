@@ -166,12 +166,12 @@ const minMediaRatio =
   <div class="project-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-10 md:gap-0">
     <!-- Left column (sticky on desktop): Accent title, metadata & story lead -->
     <aside class="project-info-col w-full md:sticky md:top-[var(--page-top-desktop)] md:self-start md:pr-8 lg:pr-12">
-      <h1 class="text-[clamp(2rem,8.5vw,2.65rem)] md:text-[clamp(2.1rem,2.8vw,3.35rem)] leading-[1.04] tracking-[-0.035em] font-medium text-[#111111] text-balance">
+      <h1 class="text-[20px] 2xl:text-[22px] leading-[1.2] tracking-[-0.02em] font-medium text-[#111111] text-balance">
         {project.title[lang]}
       </h1>
 
       {(introParagraphs.length > 0 || project.appStoreUrl) && (
-        <div class="mt-5 md:mt-6 max-w-[460px] 2xl:max-w-[520px] space-y-4 text-[16px] 2xl:text-[18px] leading-[1.55] font-normal text-[#111111] text-pretty">
+        <div class="mt-4 max-w-[460px] 2xl:max-w-[520px] space-y-4 text-[16px] 2xl:text-[18px] leading-[1.55] font-normal text-[#111111] text-pretty">
           {introParagraphs.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
@@ -304,14 +304,14 @@ const minMediaRatio =
       {nextProject && nextHref && (
         <div
           data-reveal="text"
-          class="pt-4 md:pt-8 flex justify-end text-[14px] md:text-[15px] leading-[1.35] font-medium"
+          class="pt-4 md:pt-8 flex justify-end text-[14px] md:text-[15px] 2xl:text-[16px] leading-[1.35] font-medium"
         >
           <a
             href={nextHref}
             class="inline-flex flex-col items-end text-right min-h-[44px] md:min-h-0 hover:opacity-55 transition-opacity focus:outline-none w-fit"
           >
             <span>{t.nextProject}</span>
-            <span class="mt-0.5 text-[20px] md:text-[24px] tracking-[-0.025em] leading-[1.2]">
+            <span class="mt-0.5 text-[16px] md:text-[18px] 2xl:text-[20px] tracking-[-0.02em] leading-[1.25]">
               {nextProject.title[lang]}
             </span>
           </a>

@@ -192,14 +192,14 @@ function getMediaRatio(asset: CmsMediaAsset): number {
       {nextProject && nextHref && (
         <div
           data-reveal="text"
-          class="flex justify-end text-[14px] md:text-[15px] leading-[1.35] font-medium"
+          class="flex justify-end text-[14px] md:text-[15px] 2xl:text-[16px] leading-[1.35] font-medium"
         >
           <a
             href={nextHref}
             class="inline-flex flex-col items-end text-right min-h-[44px] md:min-h-0 hover:opacity-55 transition-opacity focus:outline-none w-fit"
           >
             <span>{t.nextProject}</span>
-            <span class="mt-0.5 text-[20px] md:text-[24px] tracking-[-0.025em] leading-[1.2]">{nextProject.title[lang]}</span>
+            <span class="mt-0.5 text-[16px] md:text-[18px] 2xl:text-[20px] tracking-[-0.02em] leading-[1.25]">{nextProject.title[lang]}</span>
           </a>
         </div>
       )}
