@@ -20,6 +20,7 @@ interface Props {
   desktopLockViewport?: boolean;
   lockViewport?: boolean;
   fixedFooter?: boolean;
+  mobileDarkBackdrop?: boolean;
   autoHideHeader?: boolean;
   ogImage?: ResolvedImage | ImageMetadata;
 }
@@ -32,6 +33,7 @@ const {
   desktopLockViewport = false,
   lockViewport = false,
   fixedFooter = false,
+  mobileDarkBackdrop = false,
   autoHideHeader = false,
   ogImage,
 } = Astro.props;
@@ -65,11 +67,24 @@ if (resolvedOg.kind === 'sanity') {
 ---
 
 <!doctype html>
-<html lang={lang} class={lockViewport ? 'h-full' : desktopLockViewport ? 'md:h-full' : ''}>
+<html
+  lang={lang}
+  class:list={[
+    lockViewport ? 'h-full' : desktopLockViewport && 'md:h-full',
+    mobileDarkBackdrop && 'max-md:bg-[#111111]',
+  ]}
+>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#ffffff" />
+    {mobileDarkBackdrop ? (
+      <>
+        <meta name="theme-color" content="#111111" media="(max-width: 767px)" />
+        <meta name="theme-color" content="#ffffff" media="(min-width: 768px)" />
+      </>
+    ) : (
+      <meta name="theme-color" content="#ffffff" />
+    )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
     <link rel="canonical" href={canonicalUrl} />
@@ -93,7 +108,10 @@ if (resolvedOg.kind === 'sanity') {
   </head>
   <body
     class:list={[
-      'bg-white text-[#111111] font-sans antialiased overflow-x-clip min-h-svh flex flex-col',
+      'font-sans antialiased overflow-x-clip min-h-svh flex flex-col',
+      mobileDarkBackdrop
+        ? 'bg-[#111111] md:bg-white text-[#eeeeee] md:text-[#111111]'
+        : 'bg-white text-[#111111]',
       lockViewport
         ? 'h-svh min-h-0 overflow-hidden'
         : desktopLockViewport && 'md:h-full md:min-h-0 md:overflow-hidden',
@@ -103,6 +121,7 @@ if (resolvedOg.kind === 'sanity') {
       lang={lang}
       activeNav={activeNav}
       autoHide={autoHideHeader}
+      mobileDark={mobileDarkBackdrop}
     />
     <slot />
     <Footer
@@ -110,6 +129,7 @@ if (resolvedOg.kind === 'sanity') {
       compactDesktop={desktopLockViewport || lockViewport}
       compactMobile={lockViewport}
       fixedFooter={fixedFooter}
+      mobileDark={mobileDarkBackdrop}
     />
   </body>
 </html>

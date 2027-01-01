@@ -2,6 +2,7 @@
 import ResponsiveImage from './ResponsiveImage.astro';
 import type { Lang } from '../i18n/ui';
 import { getSiteSettings } from '../lib/content';
+import { getPosterUrl } from '../lib/sanity';
 
 interface Props {
   lang: Lang;
@@ -9,6 +10,8 @@ interface Props {
 
 const { lang } = Astro.props;
 const settings = await getSiteSettings();
+const aboutVideo = settings.aboutVideo;
+const hasVideo = Boolean(aboutVideo);
 
 const contactLabels = {
   en: {
@@ -26,7 +29,36 @@ const contactLabels = {
 }[lang];
 ---
 
-<main class="flex-1 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] text-[16px] 2xl:text-[18px] leading-[1.55] font-normal text-[#111111]">
+{hasVideo && aboutVideo && (
+  <>
+    <div
+      aria-hidden="true"
+      class="md:hidden fixed inset-0 z-0 pointer-events-none overflow-hidden bg-[#111111]"
+    >
+      <video
+        src={aboutVideo.src}
+        poster={getPosterUrl(aboutVideo.poster)}
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        class="w-full h-full object-cover grayscale contrast-[1.06] brightness-[0.58] block select-none"
+      />
+    </div>
+    <div
+      aria-hidden="true"
+      class="md:hidden fixed inset-0 z-[1] pointer-events-none bg-gradient-to-b from-black/50 via-black/40 to-black/60"
+    />
+  </>
+)}
+
+<main
+  class:list={[
+    'relative z-10 flex-1 flex flex-col pt-[96px] md:pt-[var(--page-top-desktop)] text-[16px] 2xl:text-[18px] leading-[1.55] font-normal',
+    hasVideo ? 'text-[#eeeeee] md:text-[#111111]' : 'text-[#111111]',
+  ]}
+>
   <div class="info-editorial-grid w-full max-w-[var(--home-max-width)] mx-auto px-4 flex flex-col gap-8">
     <!-- Left column: positioning, bio, focus, clients, contacts -->
     <section class="info-bio-col w-full md:pr-6 xl:pr-12 space-y-6">
@@ -112,19 +144,43 @@ const contactLabels = {
       </div>
     </section>
 
-    <!-- Right column: portrait locked to Header Rail 2 (Work / About axis) -->
-    <figure class="info-portrait-col min-w-0 flex flex-col items-start">
-      <div class="w-full max-w-[540px] 2xl:max-w-[680px] aspect-[3/2] overflow-hidden bg-[#f5f5f3]">
-        <ResponsiveImage
-          image={settings.aboutPortrait}
-          alt={settings.aboutPortraitAlt[lang]}
-          width={1400}
-          sizes="(max-width: 767px) 100vw, (max-width: 1535px) 540px, 680px"
-          class="w-full h-full object-cover pointer-events-none select-none"
-          loading="eager"
-          draggable={false}
-        />
-      </div>
+    <!-- Right column: B&W video (or portrait fallback) locked to Header Rail 2 -->
+    <figure
+      class:list={[
+        'info-portrait-col min-w-0 flex-col items-start',
+        hasVideo ? 'hidden md:flex' : 'flex',
+      ]}
+    >
+      {hasVideo && aboutVideo ? (
+        <div
+          style={`aspect-ratio: ${aboutVideo.aspectRatio};`}
+          class="w-full max-w-[540px] 2xl:max-w-[680px] overflow-hidden bg-[#141414]"
+        >
+          <video
+            src={aboutVideo.src}
+            poster={getPosterUrl(aboutVideo.poster)}
+            aria-label={settings.aboutPortraitAlt[lang]}
+            autoplay
+            muted
+            loop
+            playsinline
+            preload="metadata"
+            class="w-full h-full object-cover grayscale block select-none"
+          />
+        </div>
+      ) : (
+        <div class="w-full max-w-[540px] 2xl:max-w-[680px] aspect-[3/2] overflow-hidden bg-[#f5f5f3]">
+          <ResponsiveImage
+            image={settings.aboutPortrait}
+            alt={settings.aboutPortraitAlt[lang]}
+            width={1400}
+            sizes="(max-width: 767px) 100vw, (max-width: 1535px) 540px, 680px"
+            class="w-full h-full object-cover pointer-events-none select-none"
+            loading="eager"
+            draggable={false}
+          />
+        </div>
+      )}
     </figure>
   </div>
 </main>

@@ -113,6 +113,11 @@ export interface CmsSiteSettings {
   clients: LocalizedString;
   aboutPortrait: ResolvedImage;
   aboutPortraitAlt: LocalizedString;
+  aboutVideo?: {
+    src: string;
+    poster?: ResolvedImage;
+    aspectRatio: number;
+  };
   email: string;
   telegramHandle: string;
   telegramUrl: string;
@@ -603,6 +608,12 @@ const SITE_SETTINGS_QUERY = `coalesce(
   clients,
   aboutPortrait ${IMAGE_PROJECTION},
   aboutPortraitAlt,
+  aboutVideo {
+    file ${FILE_PROJECTION},
+    videoUrl,
+    poster ${IMAGE_PROJECTION},
+    aspectRatio
+  },
   email,
   telegramHandle,
   telegramUrl,
@@ -910,6 +921,23 @@ function normalizeProject(raw: any): CmsProject | null {
 
 function normalizeSiteSettings(raw: any): CmsSiteSettings {
   if (!raw) return FALLBACK_SITE_SETTINGS;
+  const aboutPortrait =
+    resolveSanityImage(raw.aboutPortrait) ??
+    FALLBACK_SITE_SETTINGS.aboutPortrait;
+  const aboutVideoSrc =
+    raw.aboutVideo?.file?.asset?.url || raw.aboutVideo?.videoUrl || '';
+  const aboutVideo = aboutVideoSrc
+    ? {
+        src: aboutVideoSrc,
+        poster: resolveSanityImage(raw.aboutVideo?.poster) ?? aboutPortrait,
+        aspectRatio:
+          typeof raw.aboutVideo?.aspectRatio === 'number' &&
+          raw.aboutVideo.aspectRatio > 0
+            ? raw.aboutVideo.aspectRatio
+            : 1.5,
+      }
+    : undefined;
+
   return {
     brand: normalizeLocalized(raw.brand, FALLBACK_SITE_SETTINGS.brand),
     homeTitle: normalizeLocalized(
@@ -950,13 +978,12 @@ function normalizeSiteSettings(raw: any): CmsSiteSettings {
       FALLBACK_SITE_SETTINGS.clientsLabel
     ),
     clients: normalizeLocalized(raw.clients, FALLBACK_SITE_SETTINGS.clients),
-    aboutPortrait:
-      resolveSanityImage(raw.aboutPortrait) ??
-      FALLBACK_SITE_SETTINGS.aboutPortrait,
+    aboutPortrait,
     aboutPortraitAlt: normalizeLocalized(
       raw.aboutPortraitAlt,
       FALLBACK_SITE_SETTINGS.aboutPortraitAlt
     ),
+    aboutVideo,
     email: raw.email?.trim() || FALLBACK_SITE_SETTINGS.email,
     telegramHandle:
       raw.telegramHandle?.trim() || FALLBACK_SITE_SETTINGS.telegramHandle,

@@ -12,6 +12,7 @@ const settings = await getSiteSettings();
   lang="ru"
   activeNav="info"
   desktopLockViewport={false}
+  mobileDarkBackdrop={Boolean(settings.aboutVideo)}
 >
   <InfoView lang="ru" />
 </BaseLayout>

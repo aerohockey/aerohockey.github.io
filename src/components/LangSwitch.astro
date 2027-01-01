@@ -5,16 +5,23 @@ interface Props {
   lang: Lang;
   class?: string;
   blendMode?: boolean;
+  mobileDark?: boolean;
 }
 
-const { lang, class: className = '', blendMode = false } = Astro.props;
+const { lang, class: className = '', blendMode = false, mobileDark = false } = Astro.props;
 const pathname = Astro.url.pathname;
 const enHref = getAlternateLangPath(pathname, 'en');
 const ruHref = getAlternateLangPath(pathname, 'ru');
-const activeColor = blendMode ? 'text-[#eeeeee]' : 'text-[#111111]';
-const inactiveColor = blendMode
-  ? 'text-[#656565] hover:text-[#eeeeee]'
-  : 'text-[#9a9a9a] hover:text-[#111111]';
+const activeColor = mobileDark
+  ? 'text-[#eeeeee] md:text-[#111111]'
+  : blendMode
+    ? 'text-[#eeeeee]'
+    : 'text-[#111111]';
+const inactiveColor = mobileDark
+  ? 'text-white/55 hover:text-[#eeeeee] md:text-[#9a9a9a] md:hover:text-[#111111]'
+  : blendMode
+    ? 'text-[#656565] hover:text-[#eeeeee]'
+    : 'text-[#9a9a9a] hover:text-[#111111]';
 ---
 
 <div

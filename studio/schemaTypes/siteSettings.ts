@@ -111,6 +111,43 @@ export const siteSettings = defineType({
       type: 'localizedString',
       group: 'about',
     }),
+    defineField({
+      name: 'aboutVideo',
+      title: 'About video loop (optional, B&W)',
+      description:
+        'Replaces the portrait with a grayscale looping video in the right column on desktop and as a dark fullscreen backdrop on mobile.',
+      type: 'object',
+      group: 'about',
+      fields: [
+        defineField({
+          name: 'file',
+          title: 'Video file (MP4 / WebM)',
+          type: 'file',
+          options: {
+            accept: 'video/mp4,video/webm',
+          },
+        }),
+        defineField({
+          name: 'videoUrl',
+          title: 'External video URL (optional)',
+          type: 'url',
+        }),
+        defineField({
+          name: 'poster',
+          title: 'Poster image (falls back to About portrait if empty)',
+          type: 'image',
+          options: {
+            hotspot: true,
+          },
+        }),
+        defineField({
+          name: 'aspectRatio',
+          title: 'Desktop aspect ratio (default 1.5 = 3:2)',
+          type: 'number',
+          initialValue: 1.5,
+        }),
+      ],
+    }),
 
     // Contacts
     defineField({

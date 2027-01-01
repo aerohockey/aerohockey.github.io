@@ -7,6 +7,7 @@ interface Props {
   compactDesktop?: boolean;
   compactMobile?: boolean;
   fixedFooter?: boolean;
+  mobileDark?: boolean;
 }
 
 const {
@@ -14,6 +15,7 @@ const {
   compactDesktop = false,
   compactMobile = false,
   fixedFooter = false,
+  mobileDark = false,
 } = Astro.props;
 const t = UI[lang];
 const instagramHref = 'https://www.instagram.com/evgeny.studio/';
@@ -24,7 +26,7 @@ const useBlend = compactMobile || fixedFooter;
   class:list={[
     'w-full shrink-0 text-[16px] md:text-[15px] 2xl:text-[16px] leading-[1.35] tracking-[-0.01em] font-medium',
     fixedFooter ? 'fixed bottom-0 inset-x-0 z-40 bg-transparent pointer-events-none' : 'relative z-30',
-    useBlend ? 'mix-blend-difference text-[#eeeeee]' : 'text-[#111111]',
+    useBlend ? 'mix-blend-difference text-[#eeeeee]' : mobileDark ? 'text-[#eeeeee] md:text-[#111111]' : 'text-[#111111]',
     compactMobile || fixedFooter
       ? 'pt-1 pb-[calc(0.25rem+env(safe-area-inset-bottom))] md:pt-2 md:pb-2.5'
       : compactDesktop
@@ -45,7 +47,7 @@ const useBlend = compactMobile || fixedFooter;
     </div>
 
     <div class="site-footer-lang">
-      <LangSwitch lang={lang} blendMode={useBlend} />
+      <LangSwitch lang={lang} blendMode={useBlend} mobileDark={mobileDark && !useBlend} />
     </div>
   </div>
 </footer>

@@ -11,12 +11,14 @@ interface Props {
   lang: Lang;
   activeNav?: 'work' | 'info';
   autoHide?: boolean;
+  mobileDark?: boolean;
 }
 
 const {
   lang,
   activeNav,
   autoHide = false,
+  mobileDark = false,
 } = Astro.props;
 const t = UI[lang];
 const settings = await getSiteSettings();
@@ -28,7 +30,8 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
 <header
   data-auto-hide={autoHide ? 'true' : undefined}
   class:list={[
-    'fixed top-0 inset-x-0 z-40 bg-transparent mix-blend-difference pointer-events-none pt-1 pb-1 md:pt-2 md:pb-3',
+    'fixed top-0 inset-x-0 z-40 bg-transparent pointer-events-none pt-1 pb-1 md:pt-2 md:pb-3',
+    mobileDark ? 'md:mix-blend-difference' : 'mix-blend-difference',
     autoHide && 'will-change-transform',
   ]}
 >
