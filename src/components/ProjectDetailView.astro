@@ -3,7 +3,6 @@ import MediaFrame from './MediaFrame.astro';
 import ResponsiveImage from './ResponsiveImage.astro';
 import { COVER_ASPECT_RATIOS } from '../data/projects';
 import {
-  getNextProject,
   type CmsLandingSpacingPreset,
   type CmsLandingTextItem,
   type CmsLandingWidth,
@@ -12,7 +11,6 @@ import {
 } from '../lib/content';
 import {
   UI,
-  getProjectPath,
   type Lang,
 } from '../i18n/ui';
 import { getPosterUrl } from '../lib/sanity';
@@ -36,8 +34,6 @@ type UnifiedBlock =
 
 const { project, lang } = Astro.props;
 const t = UI[lang];
-const nextProject = await getNextProject(project.slug);
-const nextHref = nextProject ? getProjectPath(lang, nextProject.slug) : undefined;
 
 function getMediaRatio(asset: CmsMediaAsset): number {
   if (asset.type === 'video') return asset.aspectRatio;
@@ -285,23 +281,6 @@ const minMediaRatio =
           </figure>
         );
       })}
-
-      {nextProject && nextHref && (
-        <div
-          data-reveal="text"
-          class="pt-4 md:pt-8 flex justify-end text-[14px] md:text-[15px] 2xl:text-[16px] leading-[1.35] font-medium"
-        >
-          <a
-            href={nextHref}
-            class="inline-flex flex-col items-end text-right min-h-[44px] md:min-h-0 hover:opacity-55 transition-opacity focus:outline-none w-fit"
-          >
-            <span>{t.nextProject}</span>
-            <span class="mt-0.5 text-[16px] md:text-[18px] 2xl:text-[20px] tracking-[-0.02em] leading-[1.25]">
-              {nextProject.title[lang]}
-            </span>
-          </a>
-        </div>
-      )}
       </div>
     </section>
   </div>
