@@ -5,6 +5,7 @@ import ProjectDetailView from './ProjectDetailView.astro';
 import type { CmsProject } from '../lib/content';
 import { getSiteSettings } from '../lib/content';
 import type { Lang } from '../i18n/ui';
+import { stripInlineLinks } from '../lib/inlineLinks';
 
 interface Props {
   project: CmsProject;
@@ -18,7 +19,7 @@ const isLanding = project.format === 'landing';
 
 <BaseLayout
   title={`${project.title[lang]} — ${settings.brand[lang]}`}
-  description={project.intro?.[lang] ?? project.subtitle[lang]}
+  description={stripInlineLinks(project.intro?.[lang] ?? project.subtitle[lang])}
   lang={lang}
   activeNav="work"
   fixedFooter={true}

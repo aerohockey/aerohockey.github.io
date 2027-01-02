@@ -14,6 +14,7 @@ import {
   type Lang,
 } from '../i18n/ui';
 import { getPosterUrl } from '../lib/sanity';
+import { parseInlineLinks } from '../lib/inlineLinks';
 
 interface Props {
   project: CmsProject;
@@ -154,7 +155,20 @@ const minMediaRatio =
       {(introParagraphs.length > 0 || project.appStoreUrl) && (
         <div class="mt-4 max-w-[460px] 2xl:max-w-[520px] space-y-4 text-[16px] 2xl:text-[18px] leading-[1.55] font-normal text-[#111111] text-pretty">
           {introParagraphs.map((paragraph) => (
-            <p>{paragraph}</p>
+            <p>
+              {parseInlineLinks(paragraph).map((seg) =>
+                seg.type === 'link' ? (
+                  <a
+                    href={seg.external ? seg.href : localizeHref(seg.href)}
+                    target={seg.external ? '_blank' : undefined}
+                    rel={seg.external ? 'noopener noreferrer' : undefined}
+                    class="underline underline-offset-4 hover:opacity-55 transition-opacity"
+                  >{seg.label}</a>
+                ) : (
+                  seg.value
+                )
+              )}
+            </p>
           ))}
           {project.appStoreUrl && (
             <p>
@@ -198,7 +212,20 @@ const minMediaRatio =
                   )}
                   <div class="space-y-4">
                     {item.paragraphs.map((paragraph) => (
-                      <p>{paragraph[lang]}</p>
+                      <p>
+                        {parseInlineLinks(paragraph[lang]).map((seg) =>
+                          seg.type === 'link' ? (
+                            <a
+                              href={seg.external ? seg.href : localizeHref(seg.href)}
+                              target={seg.external ? '_blank' : undefined}
+                              rel={seg.external ? 'noopener noreferrer' : undefined}
+                              class="underline underline-offset-4 hover:opacity-55 transition-opacity"
+                            >{seg.label}</a>
+                          ) : (
+                            seg.value
+                          )
+                        )}
+                      </p>
                     ))}
                     {item.link && (
                       <p>

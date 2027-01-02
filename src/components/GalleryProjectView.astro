@@ -6,6 +6,7 @@ import {
   type CmsProject,
 } from '../lib/content';
 import { type Lang } from '../i18n/ui';
+import { parseInlineLinks } from '../lib/inlineLinks';
 
 interface Props {
   project: CmsProject;
@@ -88,7 +89,20 @@ const introParagraphs = introText
           {introParagraphs.length > 0 && (
             <div class="mt-5 md:mt-0 max-w-[480px] space-y-3.5 text-pretty">
               {introParagraphs.map((paragraph) => (
-                <p>{paragraph}</p>
+                <p>
+                  {parseInlineLinks(paragraph).map((seg) =>
+                    seg.type === 'link' ? (
+                      <a
+                        href={seg.href}
+                        target={seg.external ? '_blank' : undefined}
+                        rel={seg.external ? 'noopener noreferrer' : undefined}
+                        class="underline underline-offset-4 hover:opacity-55 transition-opacity"
+                      >{seg.label}</a>
+                    ) : (
+                      seg.value
+                    )
+                  )}
+                </p>
               ))}
             </div>
           )}
