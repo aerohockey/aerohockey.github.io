@@ -23,14 +23,15 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
   <div
     data-intro-stage
     aria-hidden="true"
-    class="intro-stage fixed top-[6px] bottom-[6px] inset-x-0 md:inset-0 z-0 pointer-events-none overflow-hidden"
+    class="intro-stage fixed inset-0 z-0 pointer-events-none overflow-hidden bg-white"
   >
     {projects.map((project, index) => {
       const introImage = project.coverVideo?.poster ?? project.cover;
       return (
         <div
           data-intro-frame={index}
-          class="intro-frame absolute inset-0 w-full h-full bg-[#f5f5f3] opacity-0"
+          data-active={index === 0 ? 'true' : 'false'}
+          class="intro-frame absolute inset-0 w-full h-full bg-white"
         >
           <ResponsiveImage
             image={introImage}
@@ -39,6 +40,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
             sizes="100vw"
             class="w-full h-full object-cover"
             loading="eager"
+            fetchpriority={index === 0 ? 'high' : undefined}
             draggable={false}
           />
         </div>
@@ -46,20 +48,16 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
     })}
   </div>
 
-  <!-- Pre-paint phase gate: runs before first paint to avoid flicker on back-navigation -->
+  <!-- Pre-paint phase sync: aligns showcase phase with <head> data-home-intro gate -->
   <script is:inline>
     (() => {
       const root = document.querySelector('[data-work-showcase]');
       if (!root) return;
-      const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      const navEntry = performance.getEntriesByType('navigation')[0];
-      const isReload = navEntry && navEntry.type === 'reload';
-      const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
-      if (reduced || (seen && !isReload)) {
+      if (document.documentElement.dataset.homeIntro === 'active') {
+        root.dataset.phase = 'intro';
+      } else {
         root.dataset.phase = 'ready';
         root.dataset.introSettled = 'true';
-      } else {
-        root.dataset.phase = 'intro';
       }
     })();
   </script>
@@ -164,21 +162,27 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
   }
 
   /* Intro Flash-Reel state: crisp frame-by-frame cut to white without half-transparent gray fade */
+  :global(html:not([data-home-intro='active'])) .intro-stage,
   .work-showcase[data-phase='ready'] .intro-stage,
-  .work-showcase[data-phase='idle'] .intro-stage,
   .work-showcase[data-intro-settled='true'] .intro-stage {
     display: none;
   }
 
+  .intro-frame {
+    display: none;
+  }
+
   .intro-frame[data-active='true'] {
-    opacity: 1;
+    display: block;
   }
 
   /* Invert typography cleanly over flashing opaque covers during intro */
+  :global(html[data-home-intro='active']) .work-showcase .work-list-col,
   .work-showcase[data-phase='intro'] .work-list-col {
     mix-blend-mode: difference;
   }
 
+  :global(html[data-home-intro='active']) .work-showcase .work-row-title,
   .work-showcase[data-phase='intro'] .work-row-title {
     color: #eeeeee;
   }
@@ -351,19 +355,18 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
     const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
     const refreshSafariThemeColor = () => {
-      if (desktopQuery.matches) return;
-      const meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]');
-      if (!meta) return;
-      meta.setAttribute('content', '#fefefe');
-      window.requestAnimationFrame(() => {
-        meta.setAttribute('content', '#ffffff');
-      });
+      const sync = (window as Window & { __syncSafariThemeColor?: () => void }).__syncSafariThemeColor;
+      if (sync) {
+        sync();
+      }
     };
 
     const runIntro = async () => {
       if (root.dataset.phase !== 'intro' || introFrames.length === 0) {
         root.dataset.phase = 'ready';
         root.dataset.introSettled = 'true';
+        document.documentElement.dataset.homeIntro = 'ready';
+        refreshSafariThemeColor();
         return;
       }
 
@@ -384,6 +387,7 @@ const projects = allProjects.filter((p) => p.slug !== 'test-project').slice(0, 6
 
       root.dataset.phase = 'ready';
       root.dataset.introSettled = 'true';
+      document.documentElement.dataset.homeIntro = 'ready';
       try {
         sessionStorage.setItem('ei_home_intro_seen', '1');
       } catch {}

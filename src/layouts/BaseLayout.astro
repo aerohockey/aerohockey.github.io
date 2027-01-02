@@ -50,6 +50,7 @@ const enPath = getAlternateLangPath(pathname, 'en');
 const ruPath = getAlternateLangPath(pathname, 'ru');
 const enUrl = new URL(enPath, siteBase).toString();
 const ruUrl = new URL(ruPath, siteBase).toString();
+const isHomeShowcase = lockViewport && !mobileDarkBackdrop;
 
 const resolvedOg: ResolvedImage = ogImage
   ? 'kind' in ogImage
@@ -74,20 +75,45 @@ if (resolvedOg.kind === 'sanity') {
 <html
   lang={lang}
   class:list={[
-    lockViewport ? 'h-full' : desktopLockViewport && 'md:h-full',
-    mobileDarkBackdrop && 'max-md:bg-[#111111]',
+    desktopLockViewport && !lockViewport && 'md:h-full',
+    lockViewport && 'overscroll-y-none',
+    mobileDarkBackdrop
+      ? 'max-md:bg-[#111111] md:bg-white max-md:[color-scheme:dark] md:[color-scheme:light]'
+      : 'bg-white [color-scheme:light]',
   ]}
 >
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    {!mobileDarkBackdrop && <meta name="color-scheme" content="light" />}
     {mobileDarkBackdrop ? (
       <>
-        <meta name="theme-color" content="#111111" media="(max-width: 767px)" />
+        <meta
+          name="theme-color"
+          content="#111111"
+          media="(max-width: 767px)"
+          data-mobile-theme-color="#111111"
+        />
         <meta name="theme-color" content="#ffffff" media="(min-width: 768px)" />
       </>
     ) : (
-      <meta name="theme-color" content="#ffffff" />
+      <meta name="theme-color" content="#ffffff" data-mobile-theme-color="#ffffff" />
+    )}
+    {isHomeShowcase && (
+      <script is:inline>
+        (() => {
+          try {
+            const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            const navEntry = performance.getEntriesByType('navigation')[0];
+            const isReload = navEntry && navEntry.type === 'reload';
+            const seen = sessionStorage.getItem('ei_home_intro_seen') === '1';
+            document.documentElement.dataset.homeIntro =
+              reduced || (seen && !isReload) ? 'ready' : 'active';
+          } catch {
+            document.documentElement.dataset.homeIntro = 'ready';
+          }
+        })();
+      </script>
     )}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     {preloadImageUrl && <link rel="preload" as="image" href={preloadImageUrl} />}
@@ -114,28 +140,158 @@ if (resolvedOg.kind === 'sanity') {
   <body
     class:list={[
       'font-sans antialiased overflow-x-clip min-h-svh flex flex-col',
+      lockViewport && 'overscroll-y-none',
       mobileDarkBackdrop
         ? 'bg-[#111111] md:bg-white text-[#eeeeee] md:text-[#111111]'
         : 'bg-white text-[#111111]',
-      lockViewport
-        ? 'h-svh min-h-0 overflow-hidden'
-        : desktopLockViewport && 'md:h-full md:min-h-0 md:overflow-hidden',
+      desktopLockViewport && !lockViewport && 'md:h-full md:min-h-0 md:overflow-hidden',
     ]}
   >
-    <Header
-      lang={lang}
-      activeNav={activeNav}
-      autoHide={autoHideHeader}
-      mobileDark={mobileDarkBackdrop}
-    />
-    <slot />
-    <Footer
-      lang={lang}
-      compactDesktop={desktopLockViewport || lockViewport}
-      compactMobile={lockViewport}
-      fixedFooter={fixedFooter}
-      mobileDark={mobileDarkBackdrop}
-      showInstagram={showFooterInstagram}
-    />
+    {lockViewport ? (
+      <div class="w-full h-svh supports-[height:100dvh]:h-dvh min-h-0 overflow-hidden flex flex-col bg-white">
+        <Header
+          lang={lang}
+          activeNav={activeNav}
+          autoHide={autoHideHeader}
+          mobileDark={mobileDarkBackdrop}
+          solidLight={isHomeShowcase}
+        />
+        <slot />
+        <Footer
+          lang={lang}
+          compactDesktop={true}
+          compactMobile={true}
+          fixedFooter={fixedFooter}
+          mobileDark={mobileDarkBackdrop}
+          showInstagram={showFooterInstagram}
+        />
+      </div>
+    ) : (
+      <>
+        <Header
+          lang={lang}
+          activeNav={activeNav}
+          autoHide={autoHideHeader}
+          mobileDark={mobileDarkBackdrop}
+          solidLight={false}
+        />
+        <slot />
+        <Footer
+          lang={lang}
+          compactDesktop={desktopLockViewport}
+          compactMobile={false}
+          fixedFooter={fixedFooter}
+          mobileDark={mobileDarkBackdrop}
+          showInstagram={showFooterInstagram}
+        />
+      </>
+    )}
+    <script is:inline>
+      (() => {
+        const mobileQuery = window.matchMedia('(max-width: 767px)');
+        let rafA = 0;
+        let rafB = 0;
+        let holdTimer = 0;
+        let settleTimer = 0;
+
+        const clearInlineOverrides = () => {
+          const meta = document.querySelector('meta[data-mobile-theme-color]');
+          const target =
+            (meta && meta.getAttribute('data-mobile-theme-color')) || '#ffffff';
+          if (meta) meta.setAttribute('content', target);
+          document.documentElement.style.removeProperty('background-color');
+          if (document.body) {
+            document.body.style.removeProperty('background-color');
+            document.body.style.removeProperty('padding-bottom');
+          }
+          const homeHeader = document.querySelector('header[data-home-header="true"]');
+          if (homeHeader instanceof HTMLElement) {
+            homeHeader.style.removeProperty('background-color');
+          }
+        };
+
+        const pulseSafariChrome = () => {
+          window.cancelAnimationFrame(rafA);
+          window.cancelAnimationFrame(rafB);
+          window.clearTimeout(holdTimer);
+
+          if (!mobileQuery.matches) {
+            clearInlineOverrides();
+            return;
+          }
+          if (document.documentElement.dataset.homeIntro === 'active') return;
+
+          const meta = document.querySelector('meta[data-mobile-theme-color]');
+          const target =
+            (meta && meta.getAttribute('data-mobile-theme-color')) || '#ffffff';
+          const isDark = target.toLowerCase() === '#111111';
+          const nudge = isDark ? '#111112' : '#fffffe';
+          const html = document.documentElement;
+          const body = document.body;
+          const homeHeader = !isDark
+            ? document.querySelector('header[data-home-header="true"]')
+            : null;
+
+          // Painted Frame 1: commit a real 1-bit SRGBA delta across theme-color,
+          // root/body extended background, and the fixed top header so WebKit's
+          // RemoteLayerTreeTransaction triggers all KVO bar updates in UIProcess.
+          rafA = window.requestAnimationFrame(() => {
+            if (html.dataset.homeIntro === 'active') return;
+            if (meta) meta.setAttribute('content', nudge);
+            html.style.backgroundColor = nudge;
+            if (body) body.style.backgroundColor = nudge;
+            if (homeHeader instanceof HTMLElement) {
+              homeHeader.style.backgroundColor = nudge;
+              if (body) body.style.paddingBottom = '1px';
+            }
+            void html.offsetHeight;
+
+            // Hold for 50ms so 120Hz ProMotion iPhones cannot coalesce the two
+            // layer tree commits before MobileSafari's UIProcess updates chrome.
+            holdTimer = window.setTimeout(() => {
+              rafB = window.requestAnimationFrame(() => {
+                clearInlineOverrides();
+                if (!isDark && window.scrollY === 0) {
+                  window.scrollTo(0, 0);
+                }
+              });
+            }, 50);
+          });
+        };
+
+        const syncSafariThemeColor = () => {
+          if (!mobileQuery.matches) return;
+          if (document.documentElement.dataset.homeIntro === 'active') return;
+          window.clearTimeout(settleTimer);
+          pulseSafariChrome();
+          settleTimer = window.setTimeout(pulseSafariChrome, 220);
+        };
+
+        window.__syncSafariThemeColor = syncSafariThemeColor;
+
+        if (document.documentElement.dataset.homeIntro !== 'active') {
+          syncSafariThemeColor();
+        }
+
+        window.addEventListener('pageshow', (event) => {
+          if (
+            event.persisted &&
+            document.documentElement.dataset.homeIntro === 'active'
+          ) {
+            try {
+              if (sessionStorage.getItem('ei_home_intro_seen') === '1') {
+                document.documentElement.dataset.homeIntro = 'ready';
+                const showcase = document.querySelector('[data-work-showcase]');
+                if (showcase instanceof HTMLElement) {
+                  showcase.dataset.phase = 'ready';
+                  showcase.dataset.introSettled = 'true';
+                }
+              }
+            } catch {}
+          }
+          syncSafariThemeColor();
+        });
+      })();
+    </script>
   </body>
 </html>

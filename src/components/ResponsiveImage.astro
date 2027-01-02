@@ -12,6 +12,7 @@ interface Props {
   width?: number;
   sizes?: string;
   loading?: 'eager' | 'lazy';
+  fetchpriority?: 'high' | 'low' | 'auto';
   class?: string;
   draggable?: boolean;
 }
@@ -22,6 +23,7 @@ const {
   width = 1600,
   sizes = '(max-width: 767px) calc(100vw - 32px), 1200px',
   loading = 'lazy',
+  fetchpriority,
   class: className = '',
   draggable = false,
 } = Astro.props;
@@ -35,6 +37,7 @@ const {
       width={width}
       class={className}
       loading={loading}
+      fetchpriority={fetchpriority}
       draggable={draggable}
     />
   ) : (
@@ -48,6 +51,7 @@ const {
       style={image.objectPosition ? `object-position: ${image.objectPosition}` : undefined}
       class={className}
       loading={loading}
+      fetchpriority={fetchpriority}
       decoding={loading === 'eager' ? 'sync' : 'async'}
       draggable={draggable}
     />

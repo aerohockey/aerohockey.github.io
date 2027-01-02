@@ -12,6 +12,7 @@ interface Props {
   activeNav?: 'work' | 'info';
   autoHide?: boolean;
   mobileDark?: boolean;
+  solidLight?: boolean;
 }
 
 const {
@@ -19,6 +20,7 @@ const {
   activeNav,
   autoHide = false,
   mobileDark = false,
+  solidLight = false,
 } = Astro.props;
 const t = UI[lang];
 const settings = await getSiteSettings();
@@ -29,9 +31,14 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
 
 <header
   data-auto-hide={autoHide ? 'true' : undefined}
+  data-home-header={solidLight ? 'true' : undefined}
   class:list={[
-    'fixed top-0 inset-x-0 z-40 bg-transparent pointer-events-none pt-1 pb-1 md:pt-2 md:pb-3',
-    mobileDark ? 'md:mix-blend-difference' : 'mix-blend-difference',
+    'fixed top-0 inset-x-0 z-40 pt-1 pb-1 md:pt-2 md:pb-3',
+    solidLight
+      ? 'bg-white text-[#111111] pointer-events-auto md:bg-transparent md:text-[#eeeeee] md:mix-blend-difference md:pointer-events-none'
+      : mobileDark
+        ? 'bg-transparent text-[#eeeeee] pointer-events-none md:mix-blend-difference'
+        : 'bg-transparent text-[#eeeeee] mix-blend-difference pointer-events-none',
     autoHide && 'will-change-transform',
   ]}
 >
@@ -40,7 +47,7 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
     <div class="site-header-brand shrink-0 min-w-0">
       <a
         href={homeHref}
-        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#eeeeee] hover:opacity-55 transition-opacity duration-200 whitespace-nowrap"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-current hover:opacity-55 transition-opacity duration-200 whitespace-nowrap"
       >
         {settings.brand[lang]}
       </a>
@@ -63,14 +70,14 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
       <a
         href={homeHref}
         aria-current={activeNav === 'work' ? 'page' : undefined}
-        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#eeeeee] hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-current hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
       >
         {t.work}
       </a>
       <a
         href={infoHref}
         aria-current={activeNav === 'info' ? 'page' : undefined}
-        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-[#eeeeee] hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
+        class="pointer-events-auto inline-flex items-center min-h-[40px] px-1.5 -mx-1.5 md:min-h-0 md:px-0 md:mx-0 md:py-0.5 font-medium text-current hover:opacity-55 transition-opacity duration-150 whitespace-nowrap"
       >
         {t.info}
       </a>
@@ -122,6 +129,13 @@ const headerTagline = settings.homeStatement[lang].split('—')[0]?.trim();
 
   header[data-auto-hide='true'][data-hidden='true'] {
     transform: translateY(-100%);
+    pointer-events: none;
+  }
+
+  :global(html[data-home-intro='active']) header[data-home-header='true'] {
+    background-color: transparent;
+    color: #eeeeee;
+    mix-blend-mode: difference;
     pointer-events: none;
   }
 </style>
